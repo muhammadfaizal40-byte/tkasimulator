@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SIMULASI TKA SMPN 3 BANAWA 2026</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
   <script>
     window.MathJax = {
       tex: {
@@ -98,11 +99,10 @@
       </div>
     </section>
 
-    <!-- 2. DASHBOARD & KONFIRMASI DATA PESERTA (MODEL PUSMENDIK) -->
+    <!-- 2. DASHBOARD & KONFIRMASI DATA PESERTA -->
     <section id="confirm-view" class="hidden max-w-5xl mx-auto mt-2">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-        <!-- KIRI: KARTU TOKEN & MENU -->
         <div class="lg:col-span-5 space-y-4">
           <div class="tka-card border border-slate-200 p-6">
             <div class="flex flex-wrap items-center justify-between gap-3">
@@ -126,7 +126,6 @@
           </div>
         </div>
 
-        <!-- KANAN: FORM KONFIRMASI BIODATA PESERTA -->
         <div class="lg:col-span-7 tka-card border border-slate-200 p-6 sm:p-8">
           <h2 class="text-2xl font-bold text-slate-800 mb-5">Konfirmasi data Peserta</h2>
 
@@ -277,7 +276,11 @@
       </div>
 
       <!-- PANEL LOG -->
-      <div id="g-panel-log" class="tka-card border border-slate-200 p-4 overflow-x-auto">
+      <div id="g-panel-log" class="tka-card border border-slate-200 p-4 overflow-x-auto space-y-3">
+        <div class="flex justify-between items-center">
+          <span class="text-xs font-bold text-slate-600">Riwayat Aktivitas &amp; Peringatan Pelanggaran Siswa</span>
+          <button type="button" onclick="hapusSemuaLog()" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">Hapus Semua Log</button>
+        </div>
         <table class="w-full text-left text-xs sm:text-sm border-collapse">
           <thead>
             <tr class="bg-slate-100 border-b border-slate-300 font-bold">
@@ -302,7 +305,21 @@
 
       <!-- PANEL INPUT & BANK SOAL -->
       <div id="g-panel-soal" class="hidden space-y-5">
-        <!-- KARTU PEMBUAT SOAL OTOMATIS AI (PG, PGK, TABEL BENAR/SALAH, CAMPURAN) -->
+
+        <!-- PENGATURAN DURASI WAKTU CBT -->
+        <div class="tka-card border border-blue-200 bg-blue-50/40 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h4 class="text-sm font-extrabold text-blue-900">Pengaturan Waktu Ujian (CBT)</h4>
+            <p class="text-[11px] text-slate-600">Atur durasi waktu pengerjaan tes untuk semua siswa (dalam menit).</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="number" id="cfg-durasi" min="1" max="300" value="120" class="w-24 px-3 py-1.5 border border-slate-300 rounded-lg bg-white text-sm font-bold text-center focus:ring-2 focus:ring-blue-600 focus:outline-none">
+            <span class="text-xs font-bold text-slate-600">Menit</span>
+            <button type="button" onclick="simpanDurasiCBT()" class="bg-blue-700 hover:bg-blue-800 text-white px-4 py-1.5 rounded-lg text-xs font-bold transition">Simpan Waktu</button>
+          </div>
+        </div>
+
+        <!-- KARTU PEMBUAT SOAL OTOMATIS AI -->
         <div class="tka-card border border-indigo-200 bg-indigo-50/40 p-5 sm:p-6">
           <div class="flex items-center justify-between gap-2 mb-3">
             <div>
@@ -355,6 +372,34 @@
             <div id="ai-msg" class="hidden text-xs font-bold p-3 rounded-lg"></div>
             <button type="submit" id="btn-ai-soal" class="bg-indigo-700 hover:bg-indigo-800 text-white font-bold px-6 py-2.5 rounded-lg transition shadow-sm">
               Generate &amp; Simpan Soal dengan AI
+            </button>
+          </form>
+        </div>
+
+        <!-- KARTU IMPORT SOAL DARI DOCX / PDF -->
+        <div class="tka-card border border-teal-200 bg-teal-50/40 p-5 sm:p-6">
+          <div class="mb-3">
+            <h4 class="text-base font-extrabold text-teal-900">Import Soal dari File Word (.docx) / PDF</h4>
+            <p class="text-xs text-slate-600">Unggah dokumen soal; AI akan otomatis mengekstrak teks bacaan, pertanyaan, opsi, dan kunci jawaban ke bank soal.</p>
+          </div>
+          <form id="form-import-file" onsubmit="handleImportFile(event)" class="space-y-4 text-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Kelas</label>
+                <input type="text" id="imp-kelas" required placeholder="Contoh: 9" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Mata Pelajaran</label>
+                <input type="text" id="imp-mapel" required placeholder="Contoh: Bahasa Indonesia" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-teal-600 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Pilih File (.docx / .pdf)</label>
+                <input type="file" id="imp-file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required class="w-full px-2 py-1.5 border border-slate-300 rounded-lg bg-white text-xs">
+              </div>
+            </div>
+            <div id="imp-msg" class="hidden text-xs font-bold p-3 rounded-lg"></div>
+            <button type="submit" id="btn-imp-file" class="bg-teal-700 hover:bg-teal-800 text-white font-bold px-6 py-2.5 rounded-lg transition shadow-sm">
+              Proses &amp; Import Soal
             </button>
           </form>
         </div>
@@ -424,7 +469,26 @@
           </form>
         </div>
 
-        <!-- TABEL BANK SOAL + FILTER + INFO JUMLAH -->
+        <!-- HAPUS MASSAL BERDASARKAN JENIS SOAL / MAPEL / KELAS -->
+        <div class="tka-card border border-red-200 bg-red-50/40 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h4 class="text-sm font-extrabold text-red-900">Hapus Massal Soal</h4>
+            <p class="text-[11px] text-slate-600">Hapus sekaligus semua soal dengan jenis, kelas, atau mata pelajaran yang sama.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="bulk-del-tipe" class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white font-semibold">
+              <option value="SEMUA">Semua Jenis</option>
+              <option value="PG">Hanya PG</option>
+              <option value="PGK">Hanya PGK (Lebih dari 1)</option>
+              <option value="BST">Hanya Benar / Salah</option>
+            </select>
+            <input type="text" id="bulk-del-kelas" placeholder="Kelas (opsional)" class="w-28 px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs bg-white">
+            <input type="text" id="bulk-del-mapel" placeholder="Mapel (opsional)" class="w-36 px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs bg-white">
+            <button type="button" onclick="hapusSoalMassal()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-1.5 rounded-lg text-xs font-bold transition">Hapus Massal</button>
+          </div>
+        </div>
+
+        <!-- TABEL BANK SOAL -->
         <div class="tka-card border border-slate-200 p-4 overflow-x-auto">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
             <div>
@@ -517,7 +581,7 @@
   </div>
 
   <footer class="text-center py-3 text-[11px] text-slate-500 border-t border-slate-200 bg-white">
-    &copy; 2026 SIMULASI TKA SMPN 3 BANAWA — Kabupaten Donggala
+    &copy; 2026 SIMULASI TKA SMPN 3 BANAWA — Kabupaten Donggala • Dikembangkan oleh: <strong>Muhammad Faizal, S.Pd.</strong>
   </footer>
 
   <script>
@@ -537,6 +601,12 @@
     var timeLeft = 7200;
     var lastResult = null;
     var currentFontClass = 'text-base';
+
+    // Variabel Pengaturan Waktu & Anti-Curang
+    var examActive = false;
+    var pelanggaranCount = 0;
+    var maxPelanggaran = 3;
+    var durasiMenitCBT = 120;
 
     function rowsToObjects(rows) {
       if (!rows || rows.length < 2) return [];
@@ -592,7 +662,6 @@
         : 'flex-1 py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-700 bg-slate-50 cursor-pointer';
     }
 
-    // KOMUNIKASI API KE GOOGLE APPS SCRIPT VIA FETCH (GITHUB PAGES READY)
     function runPost(payload, ok, err) {
       fetch(GAS_URL, {
         method: 'POST',
@@ -610,6 +679,66 @@
       .then(ok)
       .catch(function(e) { err(e.message || String(e)); });
     }
+
+    // === PENGATURAN DURASI CBT & ANTI-CURANG ===
+    function loadDurasiCBT() {
+      runGet('getConfig', function(res) {
+        if (res.status === 'success' && res.durasi) {
+          durasiMenitCBT = Number(res.durasi) || 120;
+          var inputCfg = document.getElementById('cfg-durasi');
+          if (inputCfg) inputCfg.value = durasiMenitCBT;
+        }
+      }, function() {});
+    }
+
+    function simpanDurasiCBT() {
+      var val = Number(document.getElementById('cfg-durasi').value) || 120;
+      runPost({ action: 'setConfig', durasi: val }, function(res) {
+        if (res.status === 'success') {
+          durasiMenitCBT = val;
+        }
+        alert(res.message);
+      }, alert);
+    }
+
+    function catatPelanggaran(alasan) {
+      if (!examActive || !currentUser) return;
+      pelanggaranCount++;
+
+      runPost({
+        action: 'logAktivitas',
+        nisn: currentUser.nisn,
+        nama: currentUser.name,
+        kelas: currentUser.kelas,
+        aktivitas: 'PERINGATAN (' + pelanggaranCount + '/' + maxPelanggaran + '): ' + alasan + ' [Mapel: ' + currentMapel + ']'
+      }, function() {}, function() {});
+
+      if (pelanggaranCount >= maxPelanggaran) {
+        alert('PERINGATAN TERAKHIR! Anda terdeteksi keluar/berpindah tab sebanyak ' + pelanggaranCount + ' kali. Ujian otomatis diakhiri dan jawaban dikumpulkan.');
+        finishExam();
+      } else {
+        alert('PERINGATAN! Dilarang keluar atau berpindah tab selama ujian berlangsung.\nPelanggaran: ' + pelanggaranCount + ' dari ' + maxPelanggaran + '.\n(Aktivitas ini tercatat di sistem guru)');
+      }
+    }
+
+    document.addEventListener('visibilitychange', function() {
+      if (document.hidden && examActive) {
+        catatPelanggaran('Berpindah tab atau meminimalkan browser');
+      }
+    });
+
+    window.addEventListener('blur', function() {
+      if (examActive) {
+        catatPelanggaran('Meninggalkan jendela ujian');
+      }
+    });
+
+    window.addEventListener('beforeunload', function(e) {
+      if (examActive) {
+        e.preventDefault();
+        e.returnValue = 'Ujian sedang berlangsung! Yakin ingin keluar?';
+      }
+    });
 
     // === LOGIN ===
     function handleLoginSiswa(e) {
@@ -680,6 +809,7 @@
         document.getElementById('hdr-meta').textContent = 'Guru / Proktor';
         document.getElementById('header-right').classList.remove('hidden');
         showSection('guru-view');
+        loadDurasiCBT();
         refreshGuruData();
       }, function(msg) {
         btn.disabled = false;
@@ -690,6 +820,7 @@
     }
 
     function logout() {
+      examActive = false;
       if (timerRef) clearInterval(timerRef);
       currentUser = null;
       sessionToken = '';
@@ -806,7 +937,7 @@
       startExam(mapel);
     }
 
-    // === UJIAN CBT (2 KOLOM BACAAN, PG, PGK CHECKBOX, TABEL BENAR/SALAH PERNYATAAN) ===
+    // === UJIAN CBT ===
     function getTipeSoal(q) {
       var kunci = String(getExactCol(q, ['kunci jawaban', 'kunci', 'jawaban benar'], '')).trim().toUpperCase().replace(/\s+/g, '');
       if (/^[BS](,[BS])+$/i.test(kunci)) return 'BST';
@@ -823,7 +954,9 @@
       answers = {};
       ragu = {};
       qIdx = 0;
-      timeLeft = 120 * 60;
+      examActive = true;
+      pelanggaranCount = 0;
+      timeLeft = durasiMenitCBT * 60;
       document.getElementById('cbt-mapel-badge').textContent = mapel;
       showSection('cbt-view');
       renderQuestion();
@@ -858,7 +991,6 @@
       var teksBacaan = '';
       var teksSoal = teksRaw;
 
-      // PISAHKAN [BACAAN]...[/BACAAN] KE PANEL KIRI
       var matchBacaan = teksRaw.match(/\[BACAAN\]([\s\S]*?)\[\/BACAAN\]/i);
       if (matchBacaan) {
         teksBacaan = matchBacaan[1].trim();
@@ -887,7 +1019,6 @@
         { k: 'E', t: getExactCol(q, ['pilihan e', 'opsi e'], '') }
       ].filter(function(o) { return o.t !== undefined && String(o.t).trim() !== ''; });
 
-      // OTOMATIS PINDAHKAN "Pernyataan 1: ..." DARI KOLOM SOAL KE DALAM TABEL BENAR/SALAH
       if (tipe === 'BST') {
         var regexPernyataan = /Pernyataan\s*\d+\s*:\s*(.+)/gi;
         var hasilEkstrak = [];
@@ -1022,6 +1153,7 @@
     }
 
     function finishExam() {
+      examActive = false;
       if (timerRef) clearInterval(timerRef);
       var benar = 0;
       activeQuestions.forEach(function(q, i) {
@@ -1143,12 +1275,126 @@
       if (t === 'soal' && bankSoalCache.length === 0) loadBankSoal();
     }
 
+    function hapusSemuaLog() {
+      if (!confirm('Yakin ingin menghapus SEMUA riwayat log aktivitas siswa?')) return;
+      runPost({ action: 'clearLog' }, function(res) {
+        alert(res.message);
+        refreshGuruData();
+      }, alert);
+    }
+
+    function hapusSoalMassal() {
+      var tipe = document.getElementById('bulk-del-tipe').value;
+      var kelas = document.getElementById('bulk-del-kelas').value.trim();
+      var mapel = document.getElementById('bulk-del-mapel').value.trim();
+      var ket = 'Jenis: ' + tipe + (kelas ? ', Kelas: ' + kelas : '') + (mapel ? ', Mapel: ' + mapel : '');
+      if (!confirm('Yakin ingin menghapus MASSAL semua soal dengan filter (' + ket + ')?')) return;
+
+      runPost({
+        action: 'deleteSoalBulk',
+        tipe: tipe,
+        kelas: kelas,
+        mapel: mapel
+      }, function(res) {
+        alert(res.message);
+        loadBankSoal();
+      }, alert);
+    }
+
+    function handleImportFile(e) {
+      e.preventDefault();
+      var fileInput = document.getElementById('imp-file');
+      var file = fileInput.files[0];
+      if (!file) return;
+
+      var kelas = document.getElementById('imp-kelas').value.trim();
+      var mapel = document.getElementById('imp-mapel').value.trim();
+      var btn = document.getElementById('btn-imp-file');
+      var msg = document.getElementById('imp-msg');
+
+      btn.disabled = true;
+      btn.textContent = 'Membaca dokumen & mengekstrak soal...';
+      msg.classList.add('hidden');
+
+      var isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+      var reader = new FileReader();
+
+      if (isPdf) {
+        reader.onload = function() {
+          var base64Data = reader.result.split(',')[1];
+          runPost({
+            action: 'importSoalFile',
+            kelas: kelas,
+            mapel: mapel,
+            fileName: file.name,
+            mimeType: 'application/pdf',
+            base64Data: base64Data
+          }, function(res) {
+            btn.disabled = false;
+            btn.textContent = 'Proses & Import Soal';
+            msg.classList.remove('hidden');
+            msg.className = res.status === 'success'
+              ? 'text-xs font-bold p-3 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200'
+              : 'text-xs font-bold p-3 rounded-lg bg-red-50 text-red-700 border border-red-200';
+            msg.textContent = res.message;
+            if (res.status === 'success') { fileInput.value = ''; loadBankSoal(); }
+          }, function(err) {
+            btn.disabled = false;
+            btn.textContent = 'Proses & Import Soal';
+            msg.classList.remove('hidden');
+            msg.className = 'text-xs font-bold p-3 rounded-lg bg-red-50 text-red-700 border border-red-200';
+            msg.textContent = 'Gagal mengimpor: ' + err;
+          });
+        };
+        reader.readAsDataURL(file);
+      } else {
+        reader.onload = function() {
+          mammoth.extractRawText({ arrayBuffer: reader.result })
+            .then(function(result) {
+              runPost({
+                action: 'importSoalFile',
+                kelas: kelas,
+                mapel: mapel,
+                fileName: file.name,
+                mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                extractedText: result.value
+              }, function(res) {
+                btn.disabled = false;
+                btn.textContent = 'Proses & Import Soal';
+                msg.classList.remove('hidden');
+                msg.className = res.status === 'success'
+                  ? 'text-xs font-bold p-3 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200'
+                  : 'text-xs font-bold p-3 rounded-lg bg-red-50 text-red-700 border border-red-200';
+                msg.textContent = res.message;
+                if (res.status === 'success') { fileInput.value = ''; loadBankSoal(); }
+              }, function(err) {
+                btn.disabled = false;
+                btn.textContent = 'Proses & Import Soal';
+                msg.classList.remove('hidden');
+                msg.className = 'text-xs font-bold p-3 rounded-lg bg-red-50 text-red-700 border border-red-200';
+                msg.textContent = 'Gagal mengimpor: ' + err;
+              });
+            })
+            .catch(function(err) {
+              btn.disabled = false;
+              btn.textContent = 'Proses & Import Soal';
+              msg.classList.remove('hidden');
+              msg.className = 'text-xs font-bold p-3 rounded-lg bg-red-50 text-red-700 border border-red-200';
+              msg.textContent = 'Gagal membaca file .docx: ' + err.message;
+            });
+        };
+        reader.readAsArrayBuffer(file);
+      }
+    }
+
     function refreshGuruData() {
       runGet('monitoringLog', function(res) {
         var rows = (res.data || []).slice(1).reverse().slice(0, 100);
         document.getElementById('tbody-log').innerHTML = rows.map(function(r) {
           var tgl = r[0] || '-';
-          return '<tr><td class="p-3 text-xs">' + tgl + '</td><td class="p-3">' + (r[1] || '-') + '</td><td class="p-3 font-bold">' + (r[2] || '-') + '</td><td class="p-3">' + (r[3] || '-') + '</td><td class="p-3">' + (r[4] || '-') + '</td></tr>';
+          var act = String(r[4] || '-');
+          var actCls = act.indexOf('PERINGATAN') === 0 ? 'font-bold text-red-700' : '';
+          return '<tr><td class="p-3 text-xs">' + tgl + '</td><td class="p-3">' + (r[1] || '-') + '</td><td class="p-3 font-bold">' + (r[2] || '-') + '</td><td class="p-3">' + (r[3] || '-') + '</td><td class="p-3 ' + actCls + '">' + act + '</td></tr>';
         }).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-500">Belum ada log.</td></tr>';
       }, alert);
 
@@ -1409,6 +1655,9 @@
     function closeCertModal() {
       document.getElementById('cert-modal').classList.add('hidden');
     }
+
+    // Muat pengaturan durasi waktu ujian saat halaman dibuka
+    loadDurasiCBT();
   </script>
 </body>
 </html>
