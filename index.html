@@ -470,7 +470,10 @@
             </div>
 
             <div id="soal-msg" class="hidden text-xs font-bold p-3 rounded-lg"></div>
-            <button type="submit" id="btn-save-soal" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-6 py-2.5 rounded-lg transition shadow-sm">Simpan Soal ke Database</button>
+            <div class="flex flex-wrap gap-2">
+              <button type="submit" id="btn-save-soal" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-6 py-2.5 rounded-lg transition shadow-sm">Simpan Soal ke Database</button>
+              <button type="button" onclick="previewFromForm()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-5 py-2.5 rounded-lg transition shadow-sm">Preview Tampilan Siswa</button>
+            </div>
           </form>
         </div>
 
@@ -581,6 +584,36 @@
             <p class="font-bold underline">Hikmah, S.Pd., M.Pd</p>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PREVIEW SOAL (TAMPILAN SISWA) -->
+  <div id="preview-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-[#f0f4f8] rounded-xl max-w-5xl w-full p-4 sm:p-6 shadow-2xl space-y-4 my-auto">
+      <div class="flex justify-between items-center bg-white border border-slate-200 rounded-xl px-4 py-3">
+        <div class="flex items-center gap-3 flex-wrap">
+          <span class="bg-blue-700 text-white text-xs font-extrabold px-3 py-1 rounded">PREVIEW SISWA</span>
+          <span id="pv-mapel" class="text-xs font-bold text-blue-900 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded"></span>
+          <span id="pv-tipe" class="text-[11px] font-bold text-slate-600 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded"></span>
+        </div>
+        <button type="button" onclick="closePreviewModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-4 py-1.5 rounded-lg text-xs font-bold">Tutup Preview</button>
+      </div>
+
+      <div id="pv-content-grid" class="bg-white border border-slate-200 rounded-xl p-5 sm:p-8 min-h-[260px] grid grid-cols-1 gap-6">
+        <div id="pv-bacaan-panel" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-5 overflow-y-auto max-h-[55vh]">
+          <div id="pv-bacaan-text" class="text-sm sm:text-base leading-relaxed text-slate-800 whitespace-pre-line"></div>
+        </div>
+        <div>
+          <img id="pv-image" class="hidden max-h-64 rounded-lg border border-slate-200 mb-4" alt="Gambar Soal">
+          <div id="pv-question-text" class="text-base font-medium leading-relaxed text-slate-900 whitespace-pre-line mb-5"></div>
+          <div id="pv-options-container" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 text-xs text-amber-900">
+        <span><strong>Kunci Jawaban Tercatat:</strong> <span id="pv-kunci" class="font-extrabold"></span></span>
+        <span class="text-[11px] text-amber-700 italic">*Kunci ini tidak akan terlihat oleh siswa saat ujian.</span>
       </div>
     </div>
   </div>
@@ -1003,7 +1036,6 @@
       var container = document.getElementById('options-container');
       var tipe = detectQuestionType(q.kunci);
 
-      // Sembunyikan daftar "- Opsi A/B/C/D:" yang terbawa di teks pertanyaan pada soal Benar/Salah (BST)
       if (tipe === 'BST') {
         var bersih = qEl.innerText
           .replace(/^\s*[-•*]?\s*Opsi\s+[A-D]\s*:\s*.*$/gim, '')
@@ -1249,6 +1281,7 @@
           '<td class="p-3 text-xs">' + escapeHtml(preview) + '</td>' +
           '<td class="p-3 font-bold text-blue-700">' + escapeHtml(r[9]) + '</td>' +
           '<td class="p-3 whitespace-nowrap flex gap-1">' +
+            '<button type="button" onclick="previewFromBank(\'' + escapeHtml(r[0]) + '\')" class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded text-xs font-bold">Preview</button>' +
             '<button type="button" onclick="mulaiEditSoal(\'' + escapeHtml(r[0]) + '\')" class="bg-amber-500 text-white px-2.5 py-1 rounded text-xs font-bold">Edit</button>' +
             '<button type="button" onclick="hapusSoal(\'' + escapeHtml(r[0]) + '\')" class="bg-red-600 text-white px-2.5 py-1 rounded text-xs font-bold">Hapus</button>' +
           '</td></tr>';
@@ -1402,6 +1435,123 @@
         };
         reader.readAsDataURL(file);
       }
+    }
+
+    function openPreviewModal(q) {
+      document.getElementById('pv-mapel').textContent = q.mapel || 'Umum';
+      document.getElementById('pv-kunci').textContent = q.kunci || '-';
+
+      var imgEl = document.getElementById('pv-image');
+      if (q.gambar) {
+        imgEl.src = q.gambar;
+        imgEl.classList.remove('hidden');
+      } else {
+        imgEl.classList.add('hidden');
+      }
+
+      var rawPertanyaan = String(q.pertanyaan || '').trim();
+      var bacaanPanel = document.getElementById('pv-bacaan-panel');
+      var bacaanEl = document.getElementById('pv-bacaan-text');
+      var qEl = document.getElementById('pv-question-text');
+      var grid = document.getElementById('pv-content-grid');
+
+      var matchBacaan = rawPertanyaan.match(/\[BACAAN\]([\s\S]*?)\[\/BACAAN\]/i);
+      if (matchBacaan) {
+        bacaanEl.innerText = matchBacaan[1].trim();
+        bacaanPanel.classList.remove('hidden');
+        grid.classList.add('lg:grid-cols-2');
+        qEl.innerText = rawPertanyaan.replace(/\[BACAAN\][\s\S]*?\[\/BACAAN\]/i, '').trim() || 'Berdasarkan teks/narasi di samping, pilih atau tentukan jawaban yang benar!';
+      } else {
+        bacaanEl.innerText = '';
+        bacaanPanel.classList.add('hidden');
+        grid.classList.remove('lg:grid-cols-2');
+        qEl.innerText = rawPertanyaan || 'Pertanyaan belum tersedia.';
+      }
+
+      var tipe = detectQuestionType(q.kunci);
+      document.getElementById('pv-tipe').textContent =
+        tipe === 'BST' ? 'Benar / Salah (Tabel)' : (tipe === 'PGK' ? 'Pilihan Ganda Kompleks' : 'Pilihan Ganda');
+
+      if (tipe === 'BST') {
+        var bersih = qEl.innerText
+          .replace(/^\s*[-•*]?\s*Opsi\s+[A-D]\s*:\s*.*$/gim, '')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+        qEl.innerText = bersih || 'Tentukan Benar atau Salah untuk setiap pernyataan berikut berdasarkan teks tersebut!';
+      }
+
+      var opsiList = [
+        { k: 'A', t: q.opsiA },
+        { k: 'B', t: q.opsiB },
+        { k: 'C', t: q.opsiC },
+        { k: 'D', t: q.opsiD }
+      ].filter(function(o) { return String(o.t || '').trim() !== ''; });
+
+      var container = document.getElementById('pv-options-container');
+      if (tipe === 'BST') {
+        var html = '<div class="overflow-x-auto"><table class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg overflow-hidden">' +
+          '<thead><tr class="bg-blue-50 border-b border-slate-300"><th class="p-3 text-left">Pernyataan</th><th class="p-3 text-center w-20">Benar</th><th class="p-3 text-center w-20">Salah</th></tr></thead><tbody>';
+        opsiList.forEach(function(o, i) {
+          html += '<tr class="border-b border-slate-200">' +
+            '<td class="p-3 leading-relaxed">' + escapeHtml(o.t) + '</td>' +
+            '<td class="p-3 text-center"><input type="radio" name="pv_bst_' + i + '" class="w-4 h-4 accent-blue-700 cursor-pointer"></td>' +
+            '<td class="p-3 text-center"><input type="radio" name="pv_bst_' + i + '" class="w-4 h-4 accent-red-600 cursor-pointer"></td>' +
+            '</tr>';
+        });
+        html += '</tbody></table></div>';
+        container.innerHTML = html;
+      } else if (tipe === 'PGK') {
+        container.innerHTML = opsiList.map(function(o) {
+          return '<label class="flex items-start gap-3 p-3.5 border border-slate-200 rounded-xl bg-white hover:bg-slate-50 cursor-pointer">' +
+            '<input type="checkbox" class="mt-1 w-4 h-4 accent-blue-700">' +
+            '<span class="font-bold text-blue-900">' + o.k + '.</span>' +
+            '<span class="flex-1">' + escapeHtml(o.t) + '</span></label>';
+        }).join('') + '<p class="text-[11px] text-slate-500 italic">Catatan: Anda dapat memilih lebih dari satu jawaban.</p>';
+      } else {
+        container.innerHTML = opsiList.map(function(o) {
+          return '<label class="flex items-start gap-3 p-3.5 border border-slate-200 rounded-xl bg-white hover:bg-slate-50 cursor-pointer">' +
+            '<input type="radio" name="pv_pg" class="mt-1 w-4 h-4 accent-blue-700">' +
+            '<span class="font-bold text-blue-900">' + o.k + '.</span>' +
+            '<span class="flex-1">' + escapeHtml(o.t) + '</span></label>';
+        }).join('');
+      }
+
+      document.getElementById('preview-modal').classList.remove('hidden');
+      typesetMath();
+    }
+
+    function closePreviewModal() {
+      document.getElementById('preview-modal').classList.add('hidden');
+    }
+
+    function previewFromForm() {
+      var bacaan = document.getElementById('in-bacaan').value.trim();
+      var pertanyaan = document.getElementById('in-pertanyaan').value.trim();
+      openPreviewModal({
+        mapel: document.getElementById('in-mapel').value.trim() || 'Umum',
+        pertanyaan: bacaan ? ('[BACAAN]\n' + bacaan + '\n[/BACAAN]\n' + pertanyaan) : pertanyaan,
+        gambar: document.getElementById('in-gambar').value.trim(),
+        opsiA: document.getElementById('in-opsiA').value.trim(),
+        opsiB: document.getElementById('in-opsiB').value.trim(),
+        opsiC: document.getElementById('in-opsiC').value.trim(),
+        opsiD: document.getElementById('in-opsiD').value.trim(),
+        kunci: document.getElementById('in-kunci').value.trim().toUpperCase().replace(/\s+/g, '')
+      });
+    }
+
+    function previewFromBank(id) {
+      var r = bankSoalCache.find(function(x) { return String(x[0]).trim() === String(id).trim(); });
+      if (!r) return;
+      openPreviewModal({
+        mapel: r[2] || 'Umum',
+        pertanyaan: r[3] || '',
+        gambar: r[4] || '',
+        opsiA: r[5] || '',
+        opsiB: r[6] || '',
+        opsiC: r[7] || '',
+        opsiD: r[8] || '',
+        kunci: String(r[9] || '').trim().toUpperCase().replace(/\s+/g, '')
+      });
     }
   </script>
 </body>
