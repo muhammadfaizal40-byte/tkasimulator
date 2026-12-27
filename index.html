@@ -204,7 +204,7 @@
       </div>
     </section>
 
-    <!-- 3. RUANG UJIAN CBT -->
+    <!-- 3. RUANG UJIAN CBT (2 KOLOM UNTUK BACAAN / STIMULUS) -->
     <section id="cbt-view" class="hidden space-y-4">
       <div class="tka-card border border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -226,9 +226,14 @@
         </div>
       </div>
 
-      <div class="tka-card border border-slate-200 p-5 sm:p-8 min-h-[340px]">
-        <div id="question-text" class="text-base font-medium leading-relaxed text-slate-900 whitespace-pre-line mb-5"></div>
-        <div id="options-container" class="space-y-3"></div>
+      <div id="cbt-content-grid" class="tka-card border border-slate-200 p-5 sm:p-8 min-h-[340px] grid grid-cols-1 gap-6">
+        <div id="bacaan-panel" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-5 overflow-y-auto max-h-[65vh]">
+          <div id="bacaan-text" class="text-sm sm:text-base leading-relaxed text-slate-800 whitespace-pre-line"></div>
+        </div>
+        <div>
+          <div id="question-text" class="text-base font-medium leading-relaxed text-slate-900 whitespace-pre-line mb-5"></div>
+          <div id="options-container" class="space-y-3"></div>
+        </div>
       </div>
 
       <div class="tka-card border border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -375,6 +380,11 @@
             </div>
 
             <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Teks Bacaan / Stimulus (Opsional — untuk Literasi / Numerasi)</label>
+              <textarea id="in-bacaan" rows="4" placeholder="Tulis narasi, bacaan, atau konteks masalah numerasi di sini (akan tampil di panel kiri)..." class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:outline-none"></textarea>
+            </div>
+
+            <div>
               <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Pertanyaan Soal (bisa pakai rumus LaTeX seperti $\frac{1}{2}$)</label>
               <textarea id="in-pertanyaan" rows="3" required placeholder="Tulis pertanyaan soal di sini..." class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:outline-none"></textarea>
             </div>
@@ -480,7 +490,7 @@
           <img src="https://upload.wikimedia.org/wikipedia/commons/e/e5/Lambang_Kabupaten_Donggala_%282015-sekarang%29.png" class="h-16 w-auto">
           <div>
             <p class="font-bold text-xs sm:text-sm uppercase">Pemerintah Kabupaten Donggala</p>
-            <p class="font-semibold text-xs uppercase">Dinas Pendidikan Pemuda dan Olahraga</p>
+            <p class="font-semibold text-xs uppercase">Dinas Pendidikan dan Kebudayaan</p>
             <h2 class="font-extrabold text-lg sm:text-2xl text-blue-950 uppercase">SMPN 3 BANAWA</h2>
           </div>
           <img src="https://upload.wikimedia.org/wikipedia/commons/e/eb/Logo-Tut-Wuri-Handayani-PNG-Warna.png" class="h-16 w-auto">
@@ -796,7 +806,7 @@
       startExam(mapel);
     }
 
-    // === UJIAN CBT (PG, PGK CHECKBOX, TABEL BENAR/SALAH PERNYATAAN) ===
+    // === UJIAN CBT (2 KOLOM BACAAN, PG, PGK CHECKBOX, TABEL BENAR/SALAH PERNYATAAN) ===
     function getTipeSoal(q) {
       var kunci = String(getExactCol(q, ['kunci jawaban', 'kunci', 'jawaban benar'], '')).trim().toUpperCase().replace(/\s+/g, '');
       if (/^[BS](,[BS])+$/i.test(kunci)) return 'BST';
@@ -840,13 +850,35 @@
       qt.className = currentFontClass + ' font-medium leading-relaxed text-slate-900 whitespace-pre-line mb-5';
 
       var badgeTipe = '';
-      if (tipe === 'PGK') {
-        badgeTipe = '<div class="mt-3 text-xs sm:text-sm font-medium text-slate-700 bg-indigo-50 border border-indigo-200 px-3 py-2 rounded-lg">Klik pada setiap pilihan jawaban yang benar! <b>Jawaban benar lebih dari satu.</b></div>';
-      } else if (tipe === 'BST') {
+      if (tipe === 'BST') {
         badgeTipe = '<div class="mt-3 text-xs sm:text-sm font-medium text-slate-700 bg-amber-50 border border-amber-200 px-3 py-2 rounded-lg">Tentukan <b>Benar</b> atau <b>Salah</b> untuk setiap pernyataan berikut!</div>';
       }
 
-      var teksSoal = String(getExactCol(q, ['pertanyaan soal', 'pertanyaan', 'soal'], ''));
+      var teksRaw = String(getExactCol(q, ['pertanyaan soal', 'pertanyaan', 'soal'], ''));
+      var teksBacaan = '';
+      var teksSoal = teksRaw;
+
+      // PISAHKAN [BACAAN]...[/BACAAN] KE PANEL KIRI
+      var matchBacaan = teksRaw.match(/\[BACAAN\]([\s\S]*?)\[\/BACAAN\]/i);
+      if (matchBacaan) {
+        teksBacaan = matchBacaan[1].trim();
+        teksSoal = teksRaw.replace(matchBacaan[0], '').trim();
+      }
+
+      var grid = document.getElementById('cbt-content-grid');
+      var bacaanPanel = document.getElementById('bacaan-panel');
+      var bacaanTextEl = document.getElementById('bacaan-text');
+      if (teksBacaan) {
+        grid.className = 'tka-card border border-slate-200 p-5 sm:p-8 min-h-[340px] grid grid-cols-1 lg:grid-cols-2 gap-6';
+        bacaanPanel.classList.remove('hidden');
+        bacaanTextEl.className = currentFontClass + ' leading-relaxed text-slate-800 whitespace-pre-line';
+        bacaanTextEl.textContent = teksBacaan;
+      } else {
+        grid.className = 'tka-card border border-slate-200 p-5 sm:p-8 min-h-[340px] grid grid-cols-1 gap-6';
+        bacaanPanel.classList.add('hidden');
+        bacaanTextEl.textContent = '';
+      }
+
       var rawOpts = [
         { k: 'A', t: getExactCol(q, ['pilihan a', 'opsi a'], '') },
         { k: 'B', t: getExactCol(q, ['pilihan b', 'opsi b'], '') },
@@ -942,7 +974,7 @@
       renderNavGrid();
 
       if (window.MathJax && MathJax.typesetPromise) {
-        MathJax.typesetPromise([qt, optBox]);
+        MathJax.typesetPromise([bacaanTextEl, qt, optBox]);
       }
     }
 
@@ -1192,7 +1224,7 @@
           var idStr = String(r[0] !== undefined ? r[0] : '').replace(/'/g, "\\'");
           var kls = r[1] !== undefined ? String(r[1]) : '-';
           var mapel = r[2] !== undefined ? String(r[2]) : '-';
-          var tanya = r[3] !== undefined ? String(r[3]).replace(/</g, '&lt;').replace(/>/g, '&gt;') : '-';
+          var tanya = r[3] !== undefined ? String(r[3]).replace(/\[BACAAN\][\s\S]*?\[\/BACAAN\]/gi, '[Bacaan] ').replace(/</g, '&lt;').replace(/>/g, '&gt;') : '-';
           var kunci = r[9] !== undefined ? String(r[9]) : '-';
 
           return '<tr>' +
@@ -1229,7 +1261,17 @@
       document.getElementById('edit-id-soal').value = target[0];
       document.getElementById('in-kelas').value = target[1] || '';
       document.getElementById('in-mapel').value = target[2] || '';
-      document.getElementById('in-pertanyaan').value = target[3] || '';
+
+      var rawTanya = String(target[3] || '');
+      var mBacaan = rawTanya.match(/\[BACAAN\]([\s\S]*?)\[\/BACAAN\]/i);
+      if (mBacaan) {
+        document.getElementById('in-bacaan').value = mBacaan[1].trim();
+        document.getElementById('in-pertanyaan').value = rawTanya.replace(mBacaan[0], '').trim();
+      } else {
+        document.getElementById('in-bacaan').value = '';
+        document.getElementById('in-pertanyaan').value = rawTanya;
+      }
+
       document.getElementById('in-gambar').value = target[4] || '';
       document.getElementById('in-opsiA').value = target[5] || '';
       document.getElementById('in-opsiB').value = target[6] || '';
@@ -1304,12 +1346,16 @@
       btn.textContent = isEdit ? 'Memperbarui...' : 'Menyimpan...';
       msg.classList.add('hidden');
 
+      var bacaanVal = document.getElementById('in-bacaan').value.trim();
+      var tanyaVal = document.getElementById('in-pertanyaan').value.trim();
+      var pertanyaanGabung = bacaanVal ? ('[BACAAN]\n' + bacaanVal + '\n[/BACAAN]\n' + tanyaVal) : tanyaVal;
+
       var payload = {
         action: isEdit ? 'updateSoal' : 'addSoal',
         idSoal: editId,
         kelas: document.getElementById('in-kelas').value.trim(),
         mapel: document.getElementById('in-mapel').value.trim(),
-        pertanyaan: document.getElementById('in-pertanyaan').value.trim(),
+        pertanyaan: pertanyaanGabung,
         gambar: document.getElementById('in-gambar').value.trim(),
         opsiA: document.getElementById('in-opsiA').value.trim(),
         opsiB: document.getElementById('in-opsiB').value.trim(),
