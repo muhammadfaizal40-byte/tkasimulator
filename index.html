@@ -698,7 +698,6 @@
       .catch(function(e) { err(e.message || String(e)); });
     }
 
-    // INIT DROPDOWN TANGGAL LAHIR
     (function initDOB() {
       var hSel = document.getElementById('cf-tgl-hari');
       for (var d = 1; d <= 31; d++) {
@@ -733,7 +732,6 @@
       }, alert);
     }
 
-    // ANTI-CURANG PINDAH TAB
     function catatPelanggaran(alasan) {
       if (!examActive || !currentUser) return;
       pelanggaranCount++;
@@ -757,7 +755,6 @@
       if (document.hidden && examActive) catatPelanggaran('Berpindah tab atau meminimalkan browser');
     });
 
-    // LOGIN SISWA
     function handleLoginSiswa(e) {
       e.preventDefault();
       var nisn = document.getElementById('nisn').value.trim();
@@ -796,7 +793,6 @@
       });
     }
 
-    // LOGIN GURU
     function handleLoginGuru(e) {
       e.preventDefault();
       var u = document.getElementById('guru-id').value.trim();
@@ -983,7 +979,6 @@
         imgEl.classList.add('hidden');
       }
 
-      // PARSING [BACAAN] ... [/BACAAN] YANG AMAN
       var rawPertanyaan = String(q.pertanyaan || '').trim();
       var bacaanPanel = document.getElementById('bacaan-panel');
       var bacaanEl = document.getElementById('bacaan-text');
@@ -1007,6 +1002,16 @@
 
       var container = document.getElementById('options-container');
       var tipe = detectQuestionType(q.kunci);
+
+      // Sembunyikan daftar "- Opsi A/B/C/D:" yang terbawa di teks pertanyaan pada soal Benar/Salah (BST)
+      if (tipe === 'BST') {
+        var bersih = qEl.innerText
+          .replace(/^\s*[-•*]?\s*Opsi\s+[A-D]\s*:\s*.*$/gim, '')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+        qEl.innerText = bersih || 'Tentukan Benar atau Salah untuk setiap pernyataan berikut berdasarkan teks tersebut!';
+      }
+
       var opsiList = [
         { k: 'A', t: q.opsiA },
         { k: 'B', t: q.opsiB },
@@ -1138,7 +1143,6 @@
     }
     function closeCertModal() { document.getElementById('cert-modal').classList.add('hidden'); }
 
-    // MATERI & LKPD
     function openMateri() { loadResource('materi', 'Materi Pembelajaran'); }
     function openLKPD() { loadResource('lkpd', 'Lembar Kerja Peserta Didik (LKPD)'); }
     function loadResource(action, title) {
@@ -1159,7 +1163,6 @@
       }, function() { grid.innerHTML = '<div class="text-sm text-red-600">Gagal memuat data.</div>'; });
     }
 
-    // DASHBOARD GURU
     function switchGuruTab(tab) {
       ['log', 'nilai', 'soal'].forEach(function(t) {
         document.getElementById('g-panel-' + t).classList.toggle('hidden', t !== tab);
