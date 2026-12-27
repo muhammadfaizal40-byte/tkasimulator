@@ -260,12 +260,12 @@
       <div id="resource-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
-    <!-- 5. DASHBOARD GURU / ADMIN -->
+    <!-- 5. DASHBOARD GURU / ADMIN (HANYA GURU) -->
     <section id="guru-view" class="hidden space-y-5">
       <div class="tka-card border border-slate-200 p-5 flex flex-wrap justify-between items-center gap-3">
         <div>
           <h3 class="text-lg font-extrabold text-blue-900">Dashboard Monitoring Guru — SMPN 3 Banawa</h3>
-          <p class="text-xs text-slate-600">Pantau log aktivitas, rekap nilai, dan kelola bank soal secara langsung.</p>
+          <p class="text-xs text-slate-600">Pantau log aktivitas, rekap nilai, analisis hasil, dan kelola bank soal secara langsung.</p>
         </div>
         <button type="button" onclick="refreshGuruData()" class="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 rounded-lg text-xs font-bold">Perbarui Data</button>
       </div>
@@ -274,6 +274,7 @@
         <button type="button" id="g-tab-log" onclick="switchGuruTab('log')" class="px-4 py-2 rounded-lg text-xs font-bold bg-blue-700 text-white cursor-pointer">Log Aktivitas</button>
         <button type="button" id="g-tab-nilai" onclick="switchGuruTab('nilai')" class="px-4 py-2 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-800 cursor-pointer">Rekap Nilai</button>
         <button type="button" id="g-tab-soal" onclick="switchGuruTab('soal')" class="px-4 py-2 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-800 cursor-pointer">Input &amp; Bank Soal</button>
+        <button type="button" id="g-tab-analisis" onclick="switchGuruTab('analisis')" class="px-4 py-2 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-800 cursor-pointer">Analisis Hasil</button>
       </div>
 
       <!-- PANEL LOG -->
@@ -306,6 +307,85 @@
           </thead>
           <tbody id="tbody-nilai" class="divide-y divide-slate-200"></tbody>
         </table>
+      </div>
+
+      <!-- PANEL ANALISIS HASIL (KOLEKTIF & PER SISWA - HANYA GURU) -->
+      <div id="g-panel-analisis" class="hidden space-y-5">
+        <div class="tka-card border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h4 class="text-sm font-extrabold text-blue-900">Analisis Hasil Simulasi TKA</h4>
+            <p class="text-[11px] text-slate-600">Pantau kelemahan kolektif kelas maupun refleksi individual tiap siswa (khusus guru).</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="an-filter-mapel" onchange="renderAnalisisView()" class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white font-semibold">
+              <option value="">Semua Kelas / Mapel</option>
+            </select>
+            <button type="button" id="an-btn-kolektif" onclick="switchAnalisisMode('kolektif')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-700 text-white">Kolektif</button>
+            <button type="button" id="an-btn-siswa" onclick="switchAnalisisMode('siswa')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 border border-slate-300 text-slate-800">Per Siswa</button>
+          </div>
+        </div>
+
+        <!-- MODE KOLEKTIF -->
+        <div id="an-view-kolektif" class="space-y-5">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="tka-card border border-slate-200 p-4 text-center">
+              <div class="text-[11px] font-bold text-slate-500 uppercase">Total Peserta</div>
+              <div id="an-stat-peserta" class="text-2xl font-extrabold text-blue-900 mt-1">0</div>
+            </div>
+            <div class="tka-card border border-slate-200 p-4 text-center">
+              <div class="text-[11px] font-bold text-slate-500 uppercase">Rata-rata Nilai</div>
+              <div id="an-stat-rata" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div>
+            </div>
+            <div class="tka-card border border-slate-200 p-4 text-center">
+              <div class="text-[11px] font-bold text-slate-500 uppercase">Nilai Tertinggi</div>
+              <div id="an-stat-max" class="text-2xl font-extrabold text-indigo-700 mt-1">0</div>
+            </div>
+            <div class="tka-card border border-slate-200 p-4 text-center">
+              <div class="text-[11px] font-bold text-slate-500 uppercase">Nilai Terendah</div>
+              <div id="an-stat-min" class="text-2xl font-extrabold text-red-600 mt-1">0</div>
+            </div>
+          </div>
+
+          <div class="tka-card border border-slate-200 p-5 space-y-3">
+            <h5 class="text-sm font-extrabold text-blue-900">Akurasi Kolektif per Tipe Soal</h5>
+            <div id="an-kol-tipe" class="space-y-3 text-xs sm:text-sm"></div>
+          </div>
+
+          <div class="tka-card border border-slate-200 p-4 overflow-x-auto space-y-3">
+            <h5 class="text-sm font-extrabold text-blue-900">Top Soal Tersulit (Paling Banyak Salah)</h5>
+            <table class="w-full text-left text-xs sm:text-sm border-collapse">
+              <thead>
+                <tr class="bg-slate-100 border-b border-slate-300 font-bold">
+                  <th class="p-3">ID Soal</th>
+                  <th class="p-3">Tipe</th>
+                  <th class="p-3">Potongan Pertanyaan</th>
+                  <th class="p-3 text-center">Benar / Total</th>
+                  <th class="p-3 text-center">% Benar</th>
+                  <th class="p-3">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="an-kol-butir" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- MODE PER SISWA -->
+        <div id="an-view-siswa" class="hidden tka-card border border-slate-200 p-4 overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="bg-slate-100 border-b border-slate-300 font-bold">
+                <th class="p-3">NISN</th>
+                <th class="p-3">Nama Siswa</th>
+                <th class="p-3">Kelas / Mapel</th>
+                <th class="p-3 text-center">Nilai</th>
+                <th class="p-3 text-center">Status Penguasaan</th>
+                <th class="p-3">Akurasi per Tipe</th>
+                <th class="p-3">Rekomendasi Refleksi</th>
+              </tr>
+            </thead>
+            <tbody id="an-siswa-tbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
       </div>
 
       <!-- PANEL INPUT & BANK SOAL -->
@@ -562,7 +642,7 @@
           <img src="https://upload.wikimedia.org/wikipedia/commons/e/e5/Lambang_Kabupaten_Donggala_%282015-sekarang%29.png" class="h-16 w-auto">
           <div>
             <p class="font-bold text-xs sm:text-sm uppercase">Pemerintah Kabupaten Donggala</p>
-            <p class="font-semibold text-xs uppercase">Dinas Pendidikan dan Kebudayaan</p>
+            <p class="font-semibold text-xs uppercase">Dinas Pendidikan Pemuda dan Olahraga</p>
             <h2 class="font-extrabold text-lg sm:text-2xl text-blue-950 uppercase">SMPN 3 BANAWA</h2>
           </div>
           <img src="https://upload.wikimedia.org/wikipedia/commons/e/eb/Logo-Tut-Wuri-Handayani-PNG-Warna.png" class="h-16 w-auto">
@@ -630,6 +710,8 @@
     var allQuestions = [];
     var activeQuestions = [];
     var bankSoalCache = [];
+    var nilaiCache = [];
+    var analisisMode = 'kolektif';
     var answers = {};
     var ragu = {};
     var qIdx = 0;
@@ -1130,23 +1212,28 @@
       examActive = false;
       if (timerRef) clearInterval(timerRef);
       var benar = 0;
+      var detailAnalisis = [];
+
       activeQuestions.forEach(function(q, i) {
         var k = String(q.kunci || '').trim().toUpperCase().replace(/\s+/g, '');
         var ans = answers[i];
         var tipe = detectQuestionType(k);
+        var isBenar = false;
         if (tipe === 'BST') {
           var keyArr = k.split(',');
           var userArr = Array.isArray(ans) ? ans : [];
-          var matchAll = keyArr.length > 0 && keyArr.every(function(kv, idx) { return userArr[idx] === kv; });
-          if (matchAll) benar++;
+          isBenar = keyArr.length > 0 && keyArr.every(function(kv, idx) { return userArr[idx] === kv; });
         } else if (tipe === 'PGK') {
           var keySorted = k.split(',').sort().join(',');
           var userSorted = Array.isArray(ans) ? ans.slice().sort().join(',') : '';
-          if (userSorted && userSorted === keySorted) benar++;
+          isBenar = !!userSorted && userSorted === keySorted;
         } else {
-          if (ans === k) benar++;
+          isBenar = (ans === k);
         }
+        if (isBenar) benar++;
+        detailAnalisis.push({ id: String(q.id || (i + 1)), t: tipe, b: isBenar ? 1 : 0 });
       });
+
       var score = activeQuestions.length ? Math.round((benar / activeQuestions.length) * 100) : 0;
       lastResult = { nisn: currentUser.nisn, nama: currentUser.name, mapel: currentMapel, score: score };
 
@@ -1156,7 +1243,8 @@
         nama: currentUser.name,
         kelas: currentUser.kelas,
         mapel: currentMapel,
-        score: score
+        score: score,
+        detail: detailAnalisis
       }, function() {}, function() {});
 
       document.getElementById('btn-last-cert').classList.remove('hidden');
@@ -1196,15 +1284,19 @@
     }
 
     function switchGuruTab(tab) {
-      ['log', 'nilai', 'soal'].forEach(function(t) {
+      if (!currentUser || currentUser.role !== 'guru') return;
+      ['log', 'nilai', 'soal', 'analisis'].forEach(function(t) {
         document.getElementById('g-panel-' + t).classList.toggle('hidden', t !== tab);
         document.getElementById('g-tab-' + t).className = (t === tab)
           ? 'px-4 py-2 rounded-lg text-xs font-bold bg-blue-700 text-white cursor-pointer'
           : 'px-4 py-2 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-800 cursor-pointer';
       });
+      if (tab === 'analisis') renderAnalisisView();
     }
 
     function refreshGuruData() {
+      if (!currentUser || currentUser.role !== 'guru') return;
+
       runGet('monitoringLog', function(res) {
         var rows = (res.data || []).slice(1).reverse();
         document.getElementById('tbody-log').innerHTML = rows.length ? rows.map(function(r) {
@@ -1215,6 +1307,20 @@
       runGet('monitoringNilai', function(res) {
         var allRows = res.data || [];
         var dataRows = allRows.slice(1);
+        nilaiCache = dataRows;
+
+        var mapelSet = {};
+        dataRows.forEach(function(r) { if (r[3]) mapelSet[String(r[3]).trim()] = true; });
+        var selAn = document.getElementById('an-filter-mapel');
+        if (selAn) {
+          var curAn = selAn.value;
+          selAn.innerHTML = '<option value="">Semua Kelas / Mapel</option>' + Object.keys(mapelSet).sort().map(function(m) {
+            return '<option value="' + escapeHtml(m) + '">' + escapeHtml(m) + '</option>';
+          }).join('');
+          selAn.value = curAn;
+        }
+        renderAnalisisView();
+
         var total = dataRows.length;
         var rowsHtml = dataRows.slice().reverse().map(function(r, idx) {
           var sheetRow = total - idx + 1;
@@ -1552,6 +1658,131 @@
         opsiD: r[8] || '',
         kunci: String(r[9] || '').trim().toUpperCase().replace(/\s+/g, '')
       });
+    }
+
+    function switchAnalisisMode(mode) {
+      if (!currentUser || currentUser.role !== 'guru') return;
+      analisisMode = mode;
+      var isKol = (mode === 'kolektif');
+      document.getElementById('an-view-kolektif').classList.toggle('hidden', !isKol);
+      document.getElementById('an-view-siswa').classList.toggle('hidden', isKol);
+      document.getElementById('an-btn-kolektif').className = isKol
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-700 text-white'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 border border-slate-300 text-slate-800';
+      document.getElementById('an-btn-siswa').className = !isKol
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-700 text-white'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 border border-slate-300 text-slate-800';
+    }
+
+    function getStatusPenguasaan(score) {
+      if (score >= 85) return { label: 'Sangat Baik', cls: 'bg-emerald-100 text-emerald-800' };
+      if (score >= 70) return { label: 'Baik', cls: 'bg-blue-100 text-blue-800' };
+      if (score >= 55) return { label: 'Perlu Penguatan', cls: 'bg-amber-100 text-amber-800' };
+      return { label: 'Perlu Pendampingan', cls: 'bg-red-100 text-red-800' };
+    }
+
+    function renderAnalisisView() {
+      if (!currentUser || currentUser.role !== 'guru') return;
+
+      var filterMapel = (document.getElementById('an-filter-mapel') || {}).value || '';
+      var rows = nilaiCache.filter(function(r) {
+        return !filterMapel || String(r[3] || '').trim() === filterMapel;
+      });
+
+      var scores = rows.map(function(r) { return Number(r[4]) || 0; });
+      var totalPeserta = rows.length;
+      var rata = totalPeserta ? Math.round(scores.reduce(function(a, b) { return a + b; }, 0) / totalPeserta) : 0;
+      var maxS = totalPeserta ? Math.max.apply(null, scores) : 0;
+      var minS = totalPeserta ? Math.min.apply(null, scores) : 0;
+
+      document.getElementById('an-stat-peserta').textContent = totalPeserta;
+      document.getElementById('an-stat-rata').textContent = rata;
+      document.getElementById('an-stat-max').textContent = maxS;
+      document.getElementById('an-stat-min').textContent = minS;
+
+      var tipeStats = { PG: { b: 0, t: 0 }, PGK: { b: 0, t: 0 }, BST: { b: 0, t: 0 } };
+      var butirStats = {};
+      var siswaHtml = '';
+
+      rows.slice().reverse().forEach(function(r) {
+        var score = Number(r[4]) || 0;
+        var st = getStatusPenguasaan(score);
+        var detail = [];
+        try { if (r[5]) detail = JSON.parse(r[5]); } catch (e) {}
+
+        var perTipe = { PG: { b: 0, t: 0 }, PGK: { b: 0, t: 0 }, BST: { b: 0, t: 0 } };
+        detail.forEach(function(d) {
+          var tp = d.t || 'PG';
+          if (perTipe[tp]) { perTipe[tp].t++; perTipe[tp].b += (d.b ? 1 : 0); }
+          if (tipeStats[tp]) { tipeStats[tp].t++; tipeStats[tp].b += (d.b ? 1 : 0); }
+          var idKey = String(d.id || '');
+          if (idKey) {
+            if (!butirStats[idKey]) butirStats[idKey] = { id: idKey, tipe: tp, b: 0, t: 0 };
+            butirStats[idKey].t++;
+            butirStats[idKey].b += (d.b ? 1 : 0);
+          }
+        });
+
+        var tipeTextArr = [];
+        var lemah = [];
+        [['PG', 'PG'], ['PGK', 'PGK'], ['BST', 'Benar/Salah']].forEach(function(p) {
+          var o = perTipe[p[0]];
+          if (o.t > 0) {
+            var pct = Math.round((o.b / o.t) * 100);
+            tipeTextArr.push(p[1] + ': ' + pct + '%');
+            if (pct < 70) lemah.push(p[1]);
+          }
+        });
+
+        var rek = detail.length === 0
+          ? '<span class="text-slate-400 italic">Belum ada data detail (dikerjakan sebelum fitur analisis aktif)</span>'
+          : (lemah.length ? 'Perbanyak latihan soal tipe <b>' + lemah.join(', ') + '</b>.' : 'Penguasaan seluruh tipe soal sudah baik.');
+
+        siswaHtml += '<tr>' +
+          '<td class="p-3">' + escapeHtml(r[1] || '-') + '</td>' +
+          '<td class="p-3 font-bold">' + escapeHtml(r[2] || '-') + '</td>' +
+          '<td class="p-3">' + escapeHtml(r[3] || '-') + '</td>' +
+          '<td class="p-3 text-center font-extrabold text-blue-700">' + score + '</td>' +
+          '<td class="p-3 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ' + st.cls + '">' + st.label + '</span></td>' +
+          '<td class="p-3 text-xs">' + (tipeTextArr.length ? tipeTextArr.join(' • ') : '-') + '</td>' +
+          '<td class="p-3 text-xs">' + rek + '</td>' +
+          '</tr>';
+      });
+
+      document.getElementById('an-siswa-tbody').innerHTML = siswaHtml || '<tr><td colspan="7" class="p-4 text-center text-slate-500">Belum ada data nilai.</td></tr>';
+
+      var tipeLabels = [['PG', 'Pilihan Ganda (PG)'], ['PGK', 'Pilihan Ganda Kompleks (PGK)'], ['BST', 'Benar / Salah (Tabel)']];
+      var tipeHtml = tipeLabels.map(function(p) {
+        var o = tipeStats[p[0]];
+        var pct = o.t ? Math.round((o.b / o.t) * 100) : 0;
+        var barColor = pct >= 70 ? 'bg-emerald-600' : (pct >= 50 ? 'bg-amber-500' : 'bg-red-600');
+        return '<div>' +
+          '<div class="flex justify-between font-bold mb-1"><span>' + p[1] + '</span><span>' + (o.t ? (pct + '% benar (' + o.b + '/' + o.t + ')') : 'Belum ada data') + '</span></div>' +
+          '<div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden"><div class="' + barColor + ' h-3 rounded-full transition-all" style="width:' + pct + '%"></div></div>' +
+          '</div>';
+      }).join('');
+      document.getElementById('an-kol-tipe').innerHTML = tipeHtml;
+
+      var butirList = Object.keys(butirStats).map(function(k) {
+        var s = butirStats[k];
+        s.pct = s.t ? Math.round((s.b / s.t) * 100) : 0;
+        return s;
+      }).sort(function(a, b) { return a.pct - b.pct; }).slice(0, 15);
+
+      var butirHtml = butirList.map(function(s) {
+        var soalRow = bankSoalCache.find(function(x) { return String(x[0]).trim() === String(s.id).trim(); });
+        var prev = soalRow ? String(soalRow[3] || '').replace(/\[BACAAN\][\s\S]*?\[\/BACAAN\]/i, '[Bacaan] ').substring(0, 75) : '-';
+        var pctCls = s.pct >= 70 ? 'text-emerald-700' : (s.pct >= 50 ? 'text-amber-700' : 'text-red-600');
+        return '<tr>' +
+          '<td class="p-3 font-bold">#' + escapeHtml(s.id) + '</td>' +
+          '<td class="p-3 text-xs font-semibold">' + escapeHtml(s.tipe) + '</td>' +
+          '<td class="p-3 text-xs">' + escapeHtml(prev) + '</td>' +
+          '<td class="p-3 text-center text-xs">' + s.b + ' / ' + s.t + '</td>' +
+          '<td class="p-3 text-center font-extrabold ' + pctCls + '">' + s.pct + '%</td>' +
+          '<td class="p-3">' + (soalRow ? '<button type="button" onclick="previewFromBank(\'' + escapeHtml(s.id) + '\')" class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded text-xs font-bold">Preview</button>' : '-') + '</td>' +
+          '</tr>';
+      }).join('');
+      document.getElementById('an-kol-butir').innerHTML = butirHtml || '<tr><td colspan="6" class="p-4 text-center text-slate-500">Belum ada data analisis butir soal (data akan otomatis terisi setelah siswa menyelesaikan tes).</td></tr>';
     }
   </script>
 </body>
