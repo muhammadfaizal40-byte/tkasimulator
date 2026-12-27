@@ -480,7 +480,7 @@
           <img src="https://upload.wikimedia.org/wikipedia/commons/e/e5/Lambang_Kabupaten_Donggala_%282015-sekarang%29.png" class="h-16 w-auto">
           <div>
             <p class="font-bold text-xs sm:text-sm uppercase">Pemerintah Kabupaten Donggala</p>
-            <p class="font-semibold text-xs uppercase">Dinas Pendidikan Pemuda dan Olahraga</p>
+            <p class="font-semibold text-xs uppercase">Dinas Pendidikan dan Kebudayaan</p>
             <h2 class="font-extrabold text-lg sm:text-2xl text-blue-950 uppercase">SMPN 3 BANAWA</h2>
           </div>
           <img src="https://upload.wikimedia.org/wikipedia/commons/e/eb/Logo-Tut-Wuri-Handayani-PNG-Warna.png" class="h-16 w-auto">
@@ -846,13 +846,7 @@
         badgeTipe = '<div class="mt-3 text-xs sm:text-sm font-medium text-slate-700 bg-amber-50 border border-amber-200 px-3 py-2 rounded-lg">Tentukan <b>Benar</b> atau <b>Salah</b> untuk setiap pernyataan berikut!</div>';
       }
 
-      var teksSoal = getExactCol(q, ['pertanyaan soal', 'pertanyaan', 'soal'], '');
-      var imgUrl = getExactCol(q, ['link gambar', 'gambar', 'image'], '');
-      var imgHtml = (imgUrl && String(imgUrl).indexOf('http') === 0)
-        ? '<img src="' + imgUrl + '" class="max-h-64 mb-4 rounded-lg border border-slate-200">'
-        : '';
-      qt.innerHTML = imgHtml + teksSoal + badgeTipe;
-
+      var teksSoal = String(getExactCol(q, ['pertanyaan soal', 'pertanyaan', 'soal'], ''));
       var rawOpts = [
         { k: 'A', t: getExactCol(q, ['pilihan a', 'opsi a'], '') },
         { k: 'B', t: getExactCol(q, ['pilihan b', 'opsi b'], '') },
@@ -860,6 +854,28 @@
         { k: 'D', t: getExactCol(q, ['pilihan d', 'opsi d'], '') },
         { k: 'E', t: getExactCol(q, ['pilihan e', 'opsi e'], '') }
       ].filter(function(o) { return o.t !== undefined && String(o.t).trim() !== ''; });
+
+      // OTOMATIS PINDAHKAN "Pernyataan 1: ..." DARI KOLOM SOAL KE DALAM TABEL BENAR/SALAH
+      if (tipe === 'BST') {
+        var regexPernyataan = /Pernyataan\s*\d+\s*:\s*(.+)/gi;
+        var hasilEkstrak = [];
+        var match;
+        while ((match = regexPernyataan.exec(teksSoal)) !== null) {
+          hasilEkstrak.push(match[1].trim());
+        }
+        if (hasilEkstrak.length > 0) {
+          teksSoal = teksSoal.replace(/^\s*Pernyataan\s*\d+\s*:.*$/gmi, '').trim();
+          rawOpts = hasilEkstrak.map(function(teks, idx) {
+            return { k: String.fromCharCode(65 + idx), t: teks };
+          });
+        }
+      }
+
+      var imgUrl = getExactCol(q, ['link gambar', 'gambar', 'image'], '');
+      var imgHtml = (imgUrl && String(imgUrl).indexOf('http') === 0)
+        ? '<img src="' + imgUrl + '" class="max-h-64 mb-4 rounded-lg border border-slate-200">'
+        : '';
+      qt.innerHTML = imgHtml + teksSoal + badgeTipe;
 
       var optBox = document.getElementById('options-container');
       var curAns = answers[qIdx];
