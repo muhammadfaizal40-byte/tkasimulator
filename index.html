@@ -90,6 +90,15 @@
     body.dark .text-slate-800, body.dark .text-slate-900, body.dark .text-slate-700 { color: #e2e8f0 !important; }
     body.dark .text-slate-600, body.dark .text-slate-500 { color: #94a3b8 !important; }
     body.dark .text-blue-900, body.dark .text-indigo-900, body.dark .text-teal-900 { color: #93c5fd !important; }
+    body.dark .text-blue-700 { color: #60a5fa !important; }
+    body.dark .bg-slate-50\/70 { background-color: #0f172a !important; }
+    body.dark table thead tr { background-color: #0f172a !important; color: #cbd5e1 !important; border-color: #334155 !important; }
+    body.dark table tbody tr { background-color: #1e293b; color: #f1f5f9 !important; }
+    body.dark table tbody tr:hover,
+    body.dark .hover\:bg-slate-50\/70:hover { background-color: #334155 !important; color: #ffffff !important; }
+    body.dark #tbody-log td, body.dark #tbody-nilai td { color: #e2e8f0; }
+    body.dark #tbody-log td:nth-child(1) { color: #94a3b8 !important; }
+    body.dark #tbody-nilai td:nth-child(4) { color: #60a5fa !important; }
     body.dark #certificate-card { background: #ffffff !important; color: #0f172a !important; }
     body.dark #certificate-card * { color: inherit; }
 
@@ -681,8 +690,18 @@
                 <div id="ai-campuran-wrap" class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white border border-indigo-200 rounded-lg p-3.5">
                   <div>
                     <label class="block text-[11px] font-bold uppercase text-indigo-800 mb-1">Jumlah Soal PG</label>
-                    <input type="number" id="ai-jml-pg" min="0" max="100" value="4" oninput="syncAiTotalFromBreakdown()" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg bg-white text-sm font-bold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+                    <input type="number" id="ai-jml-pg" min="0" max="100" value="8" oninput="syncAiTotalFromBreakdown()" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg bg-white text-sm font-bold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
                   </div>
+                  <div>
+                    <label class="block text-[11px] font-bold uppercase text-indigo-800 mb-1">Jumlah Soal PGK</label>
+                    <input type="number" id="ai-jml-pgk" min="0" max="100" value="6" oninput="syncAiTotalFromBreakdown()" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg bg-white text-sm font-bold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold uppercase text-indigo-800 mb-1">Jumlah Soal Benar/Salah</label>
+                    <input type="number" id="ai-jml-bs" min="0" max="100" value="6" oninput="syncAiTotalFromBreakdown()" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg bg-white text-sm font-bold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+                  </div>
+                  <p class="sm:col-span-3 text-[11px] text-slate-500">Ubah <b>Jumlah Soal</b> agar rincian otomatis menyesuaikan, atau ubah rincian secara manual untuk menghitung total.</p>
+                </div>
                   <div>
                     <label class="block text-[11px] font-bold uppercase text-indigo-800 mb-1">Jumlah Soal PGK</label>
                     <input type="number" id="ai-jml-pgk" min="0" max="100" value="3" oninput="syncAiTotalFromBreakdown()" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg bg-white text-sm font-bold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
