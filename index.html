@@ -1065,11 +1065,18 @@
     function saveSession() {
       if (!currentUser) return;
       try {
-        localStorage.setItem(SESSION_KEY, JSON.stringify({
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({
           user: currentUser,
           token: sessionToken || '',
           savedAt: Date.now()
         }));
+      } catch (e) {}
+    }
+
+    function clearSession() {
+      try {
+        sessionStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(SESSION_KEY);
       } catch (e) {}
     }
 
@@ -1430,10 +1437,51 @@
       showSection('login-view');
     }
 
-    // Selalu mulai dari halaman login pertama kali saat halaman dibuka / direfresh
+    // Pulihkan sesi hanya saat refresh di tab yang sama (sessionStorage).
+    // Saat pertama kali membuka link di tab baru, selalu mulai dari halaman login.
     (function restoreSession() {
-      clearSession();
-      showSection('login-view');
+      try {
+        // Bersihkan sisa sesi lama dari localStorage jika masih ada
+        try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+        var raw = sessionStorage.getItem(SESSION_KEY);
+        if (!raw) {
+          showSection('login-view');
+          return;
+        }
+        var saved = JSON.parse(raw);
+        if (!saved || !saved.user) {
+          showSection('login-view');
+          return;
+        }
+        currentUser = saved.user;
+        sessionToken = saved.token || '';
+
+        if (currentUser.role === 'guru') {
+          document.getElementById('hdr-name').textContent = currentUser.name || 'Guru';
+          document.getElementById('hdr-meta').textContent = 'Proktor / Guru';
+          document.getElementById('header-right').classList.remove('hidden');
+          showSection('guru-view');
+          loadDurasiCBT();
+          refreshGuruData();
+        } else {
+          document.getElementById('hdr-name').textContent = currentUser.name || '';
+          document.getElementById('hdr-meta').textContent = 'NISN: ' + (currentUser.nisn || '') + ' • Kelas ' + (currentUser.kelas || '');
+          document.getElementById('header-right').classList.remove('hidden');
+
+          document.getElementById('cf-nisn-input').value = currentUser.nisn || '';
+          document.getElementById('cf-nama-readonly').value = currentUser.name || '';
+          document.getElementById('cf-nama-ketik').value = currentUser.name || '';
+          document.getElementById('cf-token-display').textContent = sessionToken;
+          document.getElementById('cf-token-input').value = '';
+
+          showSection('confirm-view');
+          loadDurasiCBT();
+          loadQuestionsForStudent();
+        }
+      } catch (e) {
+        clearSession();
+        showSection('login-view');
+      }
     })();
 
     function refreshTokenInfo() {
