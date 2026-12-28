@@ -1123,15 +1123,25 @@
 
     function renderTextWithSVG(rawText) {
       var text = String(rawText || '');
-      var cleaned = text.replace(/\[\/?SVG\]/gi, '');
+      // Hapus tag [SVG]/[/SVG] dan ubah tag <br> mentah dari database/AI menjadi newline biasa
+      var cleaned = text
+        .replace(/\[\/?SVG\]/gi, '')
+        .replace(/<br\s*\/?>/gi, '\n');
       var parts = cleaned.split(/(<svg[\s\S]*?<\/svg>)/gi);
       return parts.map(function(part) {
         if (/^<svg[\s\S]*?<\/svg>$/i.test(part.trim())) {
           var svgCode = part.trim()
             .replace(/<script[\s\S]*?<\/script>/gi, '')
             .replace(/on\w+="[^"]*"/gi, '')
-            .replace(/on\w+='[^']*'/gi, '');
-          return '<div class="my-3 flex justify-center overflow-x-auto bg-white p-3 rounded-lg border border-slate-200">' + svgCode + '</div>';
+            .replace(/on\w+='[^']*'/gi, '')
+            .replace(/<svg\b([^>]*)>/i, function(match, attrs) {
+              // Pastikan SVG responsif & teks di pinggir tidak terpotong
+              var cleanAttrs = attrs
+                .replace(/\sstyle="[^"]*"/gi, '')
+                .replace(/\sstyle='[^']*'/gi, '');
+              return '<svg' + cleanAttrs + ' style="max-width:100%;height:auto;overflow:visible;display:block;margin:0 auto;">';
+            });
+          return '<div class="my-3 flex justify-center overflow-x-auto bg-white px-6 py-4 rounded-lg border border-slate-200">' + svgCode + '</div>';
         }
         return escapeHtml(part).replace(/\n/g, '<br>');
       }).join('');
