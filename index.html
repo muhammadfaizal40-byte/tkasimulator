@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -336,6 +337,7 @@
           <div class="bg-amber-50 border border-amber-300 text-amber-900 px-3 py-1 rounded-lg text-xs sm:text-sm font-extrabold">
             Sisa Waktu: <span id="timer">120:00</span>
           </div>
+          <button type="button" id="btn-fullscreen" onclick="toggleFullScreen()" class="bg-slate-700 hover:bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-bold">⛶ Layar Penuh</button>
           <button type="button" onclick="toggleNavModal(true)" class="bg-blue-900 hover:bg-blue-950 text-white px-3 py-1.5 rounded-lg text-xs font-bold">Daftar Soal</button>
         </div>
       </div>
@@ -954,6 +956,10 @@
           <div class="text-[11px] font-bold text-slate-500 mb-1.5">Daftar Nomor Soal:</div>
           <div id="pv-num-grid" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto"></div>
         </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+          <button type="button" id="pv-btn-skip" onclick="closePreviewModal()" class="hidden px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">Skip / Lewati</button>
+          <button type="button" id="pv-btn-bank" onclick="closePreviewModal(); switchSoalSubTab('daftar');" class="hidden px-4 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">Buka Daftar Bank Soal</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1370,6 +1376,7 @@
     function logout() {
       examActive = false;
       if (timerRef) clearInterval(timerRef);
+      exitFullScreen();
       clearSession();
       currentUser = null;
       sessionToken = '';
@@ -1430,6 +1437,47 @@
       });
     }
 
+    function enterFullScreen() {
+      var el = document.documentElement;
+      try {
+        if (el.requestFullscreen) el.requestFullscreen();
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        else if (el.msRequestFullscreen) el.msRequestFullscreen();
+      } catch (e) {}
+      updateFullScreenBtn(true);
+    }
+
+    function exitFullScreen() {
+      try {
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+          if (document.exitFullscreen) document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          else if (document.msExitFullscreen) document.msExitFullscreen();
+        }
+      } catch (e) {}
+      updateFullScreenBtn(false);
+    }
+
+    function toggleFullScreen() {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        exitFullScreen();
+      } else {
+        enterFullScreen();
+      }
+    }
+
+    function updateFullScreenBtn(isFull) {
+      var btn = document.getElementById('btn-fullscreen');
+      if (btn) btn.textContent = isFull ? '✕ Keluar Full' : '⛶ Layar Penuh';
+    }
+
+    document.addEventListener('fullscreenchange', function() {
+      updateFullScreenBtn(!!document.fullscreenElement);
+    });
+    document.addEventListener('webkitfullscreenchange', function() {
+      updateFullScreenBtn(!!document.webkitFullscreenElement);
+    });
+
     function submitKonfirmasiPeserta(e) {
       e.preventDefault();
       var errEl = document.getElementById('cf-error');
@@ -1465,6 +1513,7 @@
       timeLeft = (Number(durasiMenitCBT) || 120) * 60;
       document.getElementById('cbt-mapel-badge').textContent = currentMapel;
       showSection('cbt-view');
+      enterFullScreen();
       startTimer();
       renderQuestion();
 
@@ -1695,6 +1744,7 @@
     function finishExam() {
       examActive = false;
       if (timerRef) clearInterval(timerRef);
+      exitFullScreen();
       var benar = 0;
       var details = [];
 
@@ -2364,7 +2414,30 @@
         btn.disabled = false; btn.textContent = 'Generate & Simpan Soal dengan AI';
         msg.textContent = res.message;
         msg.className = 'text-xs font-bold p-3 rounded-lg ' + (res.status === 'success' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-red-50 text-red-700 border border-red-200');
-        if (res.status === 'success') refreshGuruData();
+        if (res.status === 'success') {
+          refreshGuruData();
+          if (Array.isArray(res.soal) && res.soal.length > 0) {
+            previewList = res.soal.map(function(r) {
+              return {
+                mapel: r[2] || 'Umum',
+                pertanyaan: r[3] || '',
+                gambar: r[4] || '',
+                opsiA: r[5] || '',
+                opsiB: r[6] || '',
+                opsiC: r[7] || '',
+                opsiD: r[8] || '',
+                kunci: String(r[9] || '').trim().toUpperCase().replace(/\s+/g, '')
+              };
+            });
+            previewIdx = 0;
+            openPreviewModal(previewList[0]);
+            updatePreviewNav();
+            var skipBtn = document.getElementById('pv-btn-skip');
+            var bankBtn = document.getElementById('pv-btn-bank');
+            if (skipBtn) skipBtn.classList.remove('hidden');
+            if (bankBtn) bankBtn.classList.remove('hidden');
+          }
+        }
       }, function(err) {
         btn.disabled = false; btn.textContent = 'Generate & Simpan Soal dengan AI';
         msg.textContent = 'Error: ' + err;
@@ -2614,6 +2687,10 @@
       previewIdx = 0;
       var navBar = document.getElementById('pv-nav-bar');
       if (navBar) navBar.classList.add('hidden');
+      var skipBtn = document.getElementById('pv-btn-skip');
+      var bankBtn = document.getElementById('pv-btn-bank');
+      if (skipBtn) skipBtn.classList.add('hidden');
+      if (bankBtn) bankBtn.classList.add('hidden');
     }
 
     function previewFromForm() {
@@ -2656,4 +2733,3 @@
   </script>
 </body>
 </html>
-```
