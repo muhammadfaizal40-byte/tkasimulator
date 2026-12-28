@@ -612,7 +612,7 @@
                 </div>
               </div>
 
-              <!-- Hapus Massal yang Lebih Rapi -->
+              <!-- Hapus Massal -->
               <div class="tka-card border border-red-200 bg-red-50/40 p-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h4 class="text-xs sm:text-sm font-extrabold text-red-900">Hapus Massal Soal</h4>
@@ -622,7 +622,7 @@
                   <select id="bulk-del-tipe" class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white font-semibold">
                     <option value="SEMUA">Semua Jenis</option>
                     <option value="PG">Hanya PG</option>
-                    <option value="PGK">Hanya PGK (Lebih dari 1)</option>
+                    <option value="PGK">Hanya MCMA (Lebih dari 1)</option>
                     <option value="BST">Hanya Benar / Salah</option>
                     <option value="MJD">Hanya Menjodohkan</option>
                   </select>
@@ -642,7 +642,7 @@
               <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-indigo-200/70">
                 <div>
                   <h4 class="text-base font-extrabold text-indigo-900">Pembuat Soal Otomatis (AI)</h4>
-                  <p class="text-xs text-slate-600">Buat hingga 100 soal sekaligus lengkap dengan tipe PG, PGK, Benar/Salah, atau Campuran.</p>
+                  <p class="text-xs text-slate-600">Buat hingga 100 soal sekaligus lengkap dengan tipe PG, MCMA, Benar/Salah, Menjodohkan, atau Campuran.</p>
                 </div>
                 <span class="bg-indigo-700 text-white text-[10px] font-bold px-2.5 py-1 rounded-full shrink-0">GEMINI AI</span>
               </div>
@@ -680,29 +680,33 @@
                     <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Tipe Soal</label>
                     <select id="ai-tipe" onchange="onAiTipeChange()" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white font-semibold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
                       <option value="PG">Pilihan Ganda (1 Jawaban)</option>
-                      <option value="PGK">Jawaban Lebih dari Satu (PGK)</option>
+                      <option value="PGK">Jawaban Lebih dari Satu (MCMA)</option>
                       <option value="BS">Benar / Salah (Tabel Pernyataan)</option>
                       <option value="MJD">Menjodohkan (Pasangan Pernyataan)</option>
-                      <option value="CAMPURAN" selected>Campuran (PG + PGK + BS + MJD)</option>
+                      <option value="CAMPURAN" selected>Campuran (PG + MCMA + BS + MJD)</option>
                     </select>
                   </div>
                 </div>
 
                 <!-- RINCIAN JUMLAH SOAL CAMPURAN -->
-                <div id="ai-campuran-wrap" class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white border border-indigo-200 rounded-lg p-3.5">
+                <div id="ai-campuran-wrap" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-white border border-indigo-200 rounded-lg p-3.5">
                   <div>
                     <label class="block text-[11px] font-bold uppercase text-indigo-800 mb-1">Jumlah Soal PG</label>
-                    <input type="number" id="ai-jml-pg" min="0" max="100" value="8" oninput="syncAiTotalFromBreakdown()" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg bg-white text-sm font-bold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+                    <input type="number" id="ai-jml-pg" min="0" max="100" value="6" oninput="syncAiTotalFromBreakdown()" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg bg-white text-sm font-bold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
                   </div>
                   <div>
-                    <label class="block text-[11px] font-bold uppercase text-indigo-800 mb-1">Jumlah Soal PGK</label>
-                    <input type="number" id="ai-jml-pgk" min="0" max="100" value="6" oninput="syncAiTotalFromBreakdown()" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg bg-white text-sm font-bold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+                    <label class="block text-[11px] font-bold uppercase text-indigo-800 mb-1">Jumlah Soal MCMA</label>
+                    <input type="number" id="ai-jml-pgk" min="0" max="100" value="5" oninput="syncAiTotalFromBreakdown()" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg bg-white text-sm font-bold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
                   </div>
                   <div>
                     <label class="block text-[11px] font-bold uppercase text-indigo-800 mb-1">Jumlah Soal Benar/Salah</label>
-                    <input type="number" id="ai-jml-bs" min="0" max="100" value="6" oninput="syncAiTotalFromBreakdown()" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg bg-white text-sm font-bold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+                    <input type="number" id="ai-jml-bs" min="0" max="100" value="5" oninput="syncAiTotalFromBreakdown()" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg bg-white text-sm font-bold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
                   </div>
-                  <p class="sm:col-span-3 text-[11px] text-slate-500">Ubah <b>Jumlah Soal</b> agar rincian otomatis menyesuaikan, atau ubah rincian secara manual untuk menghitung total.</p>
+                  <div>
+                    <label class="block text-[11px] font-bold uppercase text-indigo-800 mb-1">Jumlah Soal Menjodohkan</label>
+                    <input type="number" id="ai-jml-mjd" min="0" max="100" value="4" oninput="syncAiTotalFromBreakdown()" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg bg-white text-sm font-bold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+                  </div>
+                  <p class="sm:col-span-2 lg:col-span-4 text-[11px] text-slate-500">Ubah <b>Jumlah Soal</b> agar rincian otomatis menyesuaikan, atau ubah rincian secara manual untuk menghitung total.</p>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
@@ -820,7 +824,7 @@
                 <div class="max-w-md">
                   <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Kunci Jawaban</label>
                   <input type="text" id="in-kunci" required placeholder="Contoh: A  |  A,C  |  B,S,B,S  |  1-A,2-B,3-C,4-D" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white font-bold uppercase focus:ring-2 focus:ring-blue-600 focus:outline-none">
-                  <p class="text-[11px] text-slate-500 mt-1">1 huruf (PG), pisah koma (PGK), urutan B/S (Benar/Salah), atau format pasangan <b>1-B,2-A,3-D,4-C</b> (Menjodohkan). Untuk <b>Menjodohkan</b>, isi Opsi A–D dengan format <b>Pernyataan Kiri || Pasangan Kanan</b>.</p>
+                  <p class="text-[11px] text-slate-500 mt-1">1 huruf (PG), pisah koma (MCMA), urutan B/S (Benar/Salah), atau format pasangan <b>1-B,2-A,3-D,4-C</b> (Menjodohkan). Untuk <b>Menjodohkan</b>, isi Opsi A–D dengan format <b>Pernyataan Kiri || Pasangan Kanan</b>.</p>
                 </div>
 
                 <div id="soal-msg" class="hidden text-xs font-bold p-3 rounded-lg"></div>
@@ -1227,7 +1231,6 @@
           osc.frequency.linearRampToValueAtTime(600, now + (i + 1) * cycleLen);
         }
 
-        // Atur volume agar tegas namun tidak pecah
         gain.gain.setValueAtTime(0.01, now);
         gain.gain.linearRampToValueAtTime(0.35, now + 0.1);
         gain.gain.setValueAtTime(0.35, now + duration - 0.15);
@@ -1472,10 +1475,14 @@
       document.getElementById('bacaan-text').className = currentFontClass + ' leading-relaxed text-slate-800 whitespace-pre-line';
     }
 
-    function detectQuestionType(kunci) {
+    function detectQuestionType(kunci, opsiList) {
       var k = String(kunci || '').trim().toUpperCase().replace(/\s+/g, '');
       if (/^[BS](,[BS])+$/i.test(k)) return 'BST';
       if (/^[A-Z0-9]+-[A-Z0-9]+(,[A-Z0-9]+-[A-Z0-9]+)+$/i.test(k)) return 'MJD';
+      // Fallback: jika opsi mengandung pemisah "||", otomatis kenali sebagai Menjodohkan (MJD)
+      if (Array.isArray(opsiList) && opsiList.some(function(o) { return String(o.t || '').indexOf('||') !== -1; })) {
+        return 'MJD';
+      }
       if (k.indexOf(',') !== -1) return 'PGK';
       return 'PG';
     }
@@ -1541,7 +1548,14 @@
       }
 
       var container = document.getElementById('options-container');
-      var tipe = detectQuestionType(q.kunci);
+      var opsiList = [
+        { k: 'A', t: q.opsiA },
+        { k: 'B', t: q.opsiB },
+        { k: 'C', t: q.opsiC },
+        { k: 'D', t: q.opsiD }
+      ].filter(function(o) { return String(o.t || '').trim() !== ''; });
+
+      var tipe = detectQuestionType(q.kunci, opsiList);
 
       if (tipe === 'BST') {
         var bersih = qEl.innerText
@@ -1550,13 +1564,6 @@
           .trim();
         qEl.innerText = bersih || 'Tentukan Benar atau Salah untuk setiap pernyataan berikut berdasarkan teks tersebut!';
       }
-
-      var opsiList = [
-        { k: 'A', t: q.opsiA },
-        { k: 'B', t: q.opsiB },
-        { k: 'C', t: q.opsiC },
-        { k: 'D', t: q.opsiD }
-      ].filter(function(o) { return String(o.t || '').trim() !== ''; });
 
       if (tipe === 'BST') {
         var saved = Array.isArray(answers[qIdx]) ? answers[qIdx] : [];
@@ -1578,14 +1585,14 @@
         var htmlMjd = '<div class="overflow-x-auto"><table class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg overflow-hidden">' +
           '<thead><tr class="bg-blue-50 border-b border-slate-300"><th class="p-3 text-left w-10">No</th><th class="p-3 text-left">Premis / Pernyataan</th><th class="p-3 text-left w-1/2">Pasangan Jawaban</th></tr></thead><tbody>';
         mjd.left.forEach(function(l, i) {
-          var val = savedMjd[l.key] || '';
+          var curVal = savedMjd[l.key] || '';
           var optsHtml = '<option value="">-- Pilih Pasangan --</option>' + mjd.right.map(function(r) {
-            return '<option value="' + escapeHtml(r.key) + '"' + (val === r.key ? ' selected' : '') + '>' + escapeHtml(r.key + '. ' + r.text) + '</option>';
+            return '<option value="' + escapeHtml(r.key) + '" ' + (curVal === r.key ? 'selected' : '') + '>' + escapeHtml(r.key + '. ' + r.text) + '</option>';
           }).join('');
           htmlMjd += '<tr class="border-b border-slate-200">' +
             '<td class="p-3 font-bold text-blue-900">' + (i + 1) + '</td>' +
             '<td class="p-3 leading-relaxed">' + escapeHtml(l.text) + '</td>' +
-            '<td class="p-3"><select onchange="setMJDAnswer(\'' + escapeHtml(l.key) + '\', this.value)" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">' + optsHtml + '</select></td>' +
+            '<td class="p-3"><select onchange="setMJDAnswer(\'' + escapeHtml(l.key) + '\', this.value)" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white text-xs sm:text-sm font-semibold">' + optsHtml + '</select></td>' +
             '</tr>';
         });
         htmlMjd += '</tbody></table></div><p class="text-[11px] text-slate-500 italic mt-2">Catatan: Pilih pasangan yang paling tepat untuk setiap pernyataan di sebelah kiri.</p>';
@@ -1627,9 +1634,8 @@
       answers[qIdx] = arr;
     }
     function setMJDAnswer(leftKey, rightKey) {
-      var obj = (answers[qIdx] && typeof answers[qIdx] === 'object' && !Array.isArray(answers[qIdx])) ? Object.assign({}, answers[qIdx]) : {};
-      if (rightKey) obj[leftKey] = rightKey;
-      else delete obj[leftKey];
+      var obj = (answers[qIdx] && typeof answers[qIdx] === 'object' && !Array.isArray(answers[qIdx])) ? answers[qIdx] : {};
+      if (rightKey) obj[leftKey] = rightKey; else delete obj[leftKey];
       answers[qIdx] = obj;
     }
     function toggleRagu() { ragu[qIdx] = document.getElementById('chk-ragu').checked; }
@@ -1668,7 +1674,13 @@
       activeQuestions.forEach(function(q, i) {
         var k = String(q.kunci || '').trim().toUpperCase().replace(/\s+/g, '');
         var ans = answers[i];
-        var tipe = detectQuestionType(k);
+        var opsiList = [
+          { k: 'A', t: q.opsiA },
+          { k: 'B', t: q.opsiB },
+          { k: 'C', t: q.opsiC },
+          { k: 'D', t: q.opsiD }
+        ].filter(function(o) { return String(o.t || '').trim() !== ''; });
+        var tipe = detectQuestionType(k, opsiList);
         var isBenar = false;
         var jawabanStr = '-';
 
@@ -1678,14 +1690,11 @@
           jawabanStr = userArr.map(function(x) { return x || '-'; }).join(',');
           isBenar = keyArr.length > 0 && keyArr.every(function(kv, idx) { return userArr[idx] === kv; });
         } else if (tipe === 'MJD') {
-          var pairKeys = k.split(',').filter(Boolean).sort();
+          var keyPairs = k.split(',').filter(Boolean).sort();
           var userObj = (ans && typeof ans === 'object' && !Array.isArray(ans)) ? ans : {};
-          var userPairs = pairKeys.map(function(pk) {
-            var leftK = pk.split('-')[0];
-            return leftK + '-' + (userObj[leftK] || '-');
-          });
-          jawabanStr = userPairs.join(',');
-          isBenar = pairKeys.length > 0 && userPairs.join(',') === pairKeys.join(',');
+          var userPairs = Object.keys(userObj).map(function(lk) { return lk + '-' + userObj[lk]; }).sort();
+          jawabanStr = userPairs.length ? userPairs.join(',') : '-';
+          isBenar = keyPairs.length > 0 && keyPairs.join(',') === userPairs.join(',');
         } else if (tipe === 'PGK') {
           var keySorted = k.split(',').sort().join(',');
           var userSorted = Array.isArray(ans) ? ans.slice().sort().join(',') : '';
@@ -1911,7 +1920,7 @@
     function labelTipeSoal(t) {
       if (t === 'BST') return 'Benar/Salah';
       if (t === 'MJD') return 'Menjodohkan';
-      if (t === 'PGK') return 'PG Kompleks';
+      if (t === 'PGK') return 'MCMA';
       return 'Pilihan Ganda';
     }
 
@@ -2236,25 +2245,26 @@
       var pg = Math.max(0, Number(document.getElementById('ai-jml-pg').value) || 0);
       var pgk = Math.max(0, Number(document.getElementById('ai-jml-pgk').value) || 0);
       var bs = Math.max(0, Number(document.getElementById('ai-jml-bs').value) || 0);
-      document.getElementById('ai-jumlah').value = pg + pgk + bs;
+      var mjd = Math.max(0, Number(document.getElementById('ai-jml-mjd').value) || 0);
+      document.getElementById('ai-jumlah').value = pg + pgk + bs + mjd;
     }
 
     function syncBreakdownFromTotal() {
       if (document.getElementById('ai-tipe').value !== 'CAMPURAN') return;
       var total = Math.min(Math.max(Number(document.getElementById('ai-jumlah').value) || 0, 0), 100);
-      var pg = Math.ceil(total * 0.4);
-      var pgk = Math.floor(total * 0.3);
-      var bs = Math.max(0, total - pg - pgk);
+      var pg = Math.ceil(total * 0.3);
+      var pgk = Math.floor(total * 0.25);
+      var bs = Math.floor(total * 0.25);
+      var mjd = Math.max(0, total - pg - pgk - bs);
       document.getElementById('ai-jml-pg').value = pg;
       document.getElementById('ai-jml-pgk').value = pgk;
       document.getElementById('ai-jml-bs').value = bs;
+      document.getElementById('ai-jml-mjd').value = mjd;
     }
 
     function setQuickAiJumlah(total) {
       var input = document.getElementById('ai-jumlah');
-      if (input) {
-        input.value = total;
-      }
+      if (input) input.value = total;
       if (document.getElementById('ai-tipe').value === 'CAMPURAN') {
         syncBreakdownFromTotal();
       }
@@ -2268,7 +2278,8 @@
       var jmlPg = Math.max(0, Number(document.getElementById('ai-jml-pg').value) || 0);
       var jmlPgk = Math.max(0, Number(document.getElementById('ai-jml-pgk').value) || 0);
       var jmlBs = Math.max(0, Number(document.getElementById('ai-jml-bs').value) || 0);
-      var jumlah = tipe === 'CAMPURAN' ? (jmlPg + jmlPgk + jmlBs) : Number(document.getElementById('ai-jumlah').value);
+      var jmlMjd = Math.max(0, Number(document.getElementById('ai-jml-mjd').value) || 0);
+      var jumlah = tipe === 'CAMPURAN' ? (jmlPg + jmlPgk + jmlBs + jmlMjd) : Number(document.getElementById('ai-jumlah').value);
 
       if (jumlah < 1 || jumlah > 100) {
         var errMsg = document.getElementById('ai-msg');
@@ -2289,6 +2300,7 @@
         jumlahPG: tipe === 'CAMPURAN' ? jmlPg : (tipe === 'PG' ? jumlah : 0),
         jumlahPGK: tipe === 'CAMPURAN' ? jmlPgk : (tipe === 'PGK' ? jumlah : 0),
         jumlahBS: tipe === 'CAMPURAN' ? jmlBs : (tipe === 'BS' ? jumlah : 0),
+        jumlahMJD: tipe === 'CAMPURAN' ? jmlMjd : (tipe === 'MJD' ? jumlah : 0),
         tingkat: document.getElementById('ai-tingkat').value,
         topik: document.getElementById('ai-topik').value.trim(),
         tipeSoal: tipe,
@@ -2353,7 +2365,7 @@
         reader.readAsArrayBuffer(file);
       } else {
         reader.onload = function(ev) {
-          payload.fileData = String(ev.target.result || '').split(',')[1] || '';
+          payload.base64Data = String(ev.target.result || '').split(',')[1] || '';
           send();
         };
         reader.readAsDataURL(file);
@@ -2394,24 +2406,26 @@
         qEl.innerHTML = renderTextWithSVG(rawPertanyaan.replace(/\[\/?BACAAN\]/gi, '').trim() || 'Pertanyaan belum tersedia.');
       }
 
-      var tipe = detectQuestionType(q.kunci);
-      document.getElementById('pv-tipe').textContent =
-        tipe === 'BST' ? 'Benar / Salah (Tabel)'
-        : (tipe === 'MJD' ? 'Menjodohkan (Pasangan)'
-        : (tipe === 'PGK' ? 'Pilihan Ganda Kompleks' : 'Pilihan Ganda'));
-        var bersih = qEl.innerText
-          .replace(/^\s*[-•*]?\s*Opsi\s+[A-D]\s*:\s*.*$/gim, '')
-          .replace(/\n{3,}/g, '\n\n')
-          .trim();
-        qEl.innerText = bersih || 'Tentukan Benar atau Salah untuk setiap pernyataan berikut berdasarkan teks tersebut!';
-      }
-
       var opsiList = [
         { k: 'A', t: q.opsiA },
         { k: 'B', t: q.opsiB },
         { k: 'C', t: q.opsiC },
         { k: 'D', t: q.opsiD }
       ].filter(function(o) { return String(o.t || '').trim() !== ''; });
+
+      var tipe = detectQuestionType(q.kunci, opsiList);
+      document.getElementById('pv-tipe').textContent =
+        tipe === 'BST' ? 'Benar / Salah (Tabel)'
+        : (tipe === 'MJD' ? 'Menjodohkan (Pasangan)'
+        : (tipe === 'PGK' ? 'MCMA (Lebih dari 1)' : 'Pilihan Ganda'));
+
+      if (tipe === 'BST') {
+        var bersih = qEl.innerText
+          .replace(/^\s*[-•*]?\s*Opsi\s+[A-D]\s*:\s*.*$/gim, '')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+        qEl.innerText = bersih || 'Tentukan Benar atau Salah untuk setiap pernyataan berikut berdasarkan teks tersebut!';
+      }
 
       var container = document.getElementById('pv-options-container');
       if (tipe === 'BST') {
