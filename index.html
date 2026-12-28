@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -1209,23 +1210,10 @@
         .replace(/\[\\?\/?BACAAN\]/gi, '')
         .replace(/<br\s*\/?>/gi, '\n');
       var parts = cleaned.split(/(<svg[\s\S]*?<\/svg>)/gi);
-      var matchBacaan = rawPertanyaan.match(/\[BACAAN\]([\s\S]*?)\[\\?\/BACAAN\]/i);
-      if (matchBacaan) {
-        var teksBacaan = matchBacaan[1].replace(/\[\\?\/?BACAAN\]/gi, '').trim();
-        var sisaPertanyaan = rawPertanyaan
-          .replace(/\[BACAAN\][\s\S]*?\[\\?\/BACAAN\]/gi, '')
-          .replace(/\[\\?\/?BACAAN\]/gi, '')
-          .trim();
-        bacaanEl.innerHTML = renderTextWithSVG(teksBacaan);
-        bacaanPanel.classList.remove('hidden');
-        grid.classList.add('lg:grid-cols-2');
-        qEl.innerHTML = renderTextWithSVG(sisaPertanyaan || 'Berdasarkan teks/narasi di samping, pilih atau tentukan jawaban yang benar!');
-      } else {
-        bacaanEl.innerHTML = '';
-        bacaanPanel.classList.add('hidden');
-        grid.classList.remove('lg:grid-cols-2');
-        qEl.innerHTML = renderTextWithSVG(rawPertanyaan.replace(/\[\\?\/?BACAAN\]/gi, '').trim() || 'Pertanyaan belum tersedia.');
-      }
+      return parts.map(function(part) {
+        if (/^<svg[\s\S]*<\/svg>$/i.test(part)) {
+          return '<div class="my-3 overflow-x-auto flex justify-center bg-white p-2 rounded-lg border border-slate-200">' + part + '</div>';
+        }
         return escapeHtml(part).replace(/\n/g, '<br>');
       }).join('');
     }
@@ -1262,26 +1250,30 @@
       .catch(function(e) { err(e.message || String(e)); });
     }
 
-      var matchBacaan = rawPertanyaan.match(/\[BACAAN\]([\s\S]*?)\[\\?\/BACAAN\]/i);
-      if (matchBacaan) {
-        bacaanEl.innerHTML = renderTextWithSVG(matchBacaan[1].replace(/\[\\?\/?BACAAN\]/gi, '').trim());
-        bacaanPanel.classList.remove('hidden');
-        grid.classList.add('lg:grid-cols-2');
-        qEl.innerHTML = renderTextWithSVG(rawPertanyaan
-          .replace(/\[BACAAN\][\s\S]*?\[\\?\/BACAAN\]/gi, '')
-          .replace(/\[\\?\/?BACAAN\]/gi, '')
-          .trim() || 'Berdasarkan teks/narasi di samping, pilih atau tentukan jawaban yang benar!');
-      } else {
-        bacaanEl.innerHTML = '';
-        bacaanPanel.classList.add('hidden');
-        grid.classList.remove('lg:grid-cols-2');
-        qEl.innerHTML = renderTextWithSVG(rawPertanyaan.replace(/\[\\?\/?BACAAN\]/gi, '').trim() || 'Pertanyaan belum tersedia.');
+    function runGet(action, ok, err) {
+      fetch(GAS_URL + '?action=' + encodeURIComponent(action))
+        .then(function(r) { return r.json(); })
+        .then(ok)
+        .catch(function(e) { err(e.message || String(e)); });
+    }
+
+    (function initTanggalLahir() {
+      var hSel = document.getElementById('cf-tgl-hari');
+      if (hSel) {
+        for (var d = 1; d <= 31; d++) {
+          var oh = document.createElement('option');
+          oh.value = d < 10 ? '0' + d : String(d);
+          oh.textContent = d;
+          hSel.appendChild(oh);
+        }
       }
       var tSel = document.getElementById('cf-tgl-tahun');
-      for (var y = 2016; y >= 2005; y--) {
-        var o = document.createElement('option');
-        o.value = y; o.textContent = y;
-        tSel.appendChild(o);
+      if (tSel) {
+        for (var y = 2016; y >= 2005; y--) {
+          var o = document.createElement('option');
+          o.value = y; o.textContent = y;
+          tSel.appendChild(o);
+        }
       }
     })();
 
