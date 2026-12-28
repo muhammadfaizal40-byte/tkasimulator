@@ -347,7 +347,7 @@
       <div id="resource-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
-    <!-- 5. DASHBOARD GURU / ADMIN (DIRAPIKAN) -->
+    <!-- 5. DASHBOARD GURU / ADMIN -->
     <section id="guru-view" class="hidden space-y-5">
 
       <!-- TOP BAR JUDUL HALAMAN & AKSI CEPAT -->
@@ -372,7 +372,7 @@
         <aside id="guru-sidebar" class="w-full md:w-64 shrink-0 tka-card border border-white/15 p-3 flex flex-row md:flex-col gap-1.5 overflow-x-auto text-white shadow-lg">
           <div class="hidden md:flex items-center justify-between px-3 pt-1 pb-3 border-b border-white/15 mb-2">
             <div>
-              <div class="text-xs font-extrabold uppercase tracking-wider text-white">Menu Guru</div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-white">Menu Proktor / Guru</div>
               <div class="text-[10px] text-blue-100">SMPN 3 Banawa</div>
             </div>
             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/15 text-emerald-200 border border-white/25">Aktif</span>
@@ -1201,18 +1201,31 @@
         if (!AudioCtx) return;
         var ctx = new AudioCtx();
         var now = ctx.currentTime;
-        for (var i = 0; i < 4; i++) {
-          var osc = ctx.createOscillator();
-          var gain = ctx.createGain();
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(i % 2 === 0 ? 880 : 620, now + i * 0.25);
-          gain.gain.setValueAtTime(0.35, now + i * 0.25);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.25 + 0.23);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + i * 0.25);
-          osc.stop(now + i * 0.25 + 0.24);
+        var duration = 5.0; // Durasi total sirene dalam detik
+
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'sawtooth';
+
+        // Efek sirene naik-turun (frequency sweep)
+        var cycles = 8;
+        var cycleLen = duration / cycles;
+        osc.frequency.setValueAtTime(600, now);
+        for (var i = 0; i < cycles; i++) {
+          osc.frequency.linearRampToValueAtTime(1200, now + i * cycleLen + cycleLen / 2);
+          osc.frequency.linearRampToValueAtTime(600, now + (i + 1) * cycleLen);
         }
+
+        // Atur volume agar tegas namun tidak pecah
+        gain.gain.setValueAtTime(0.01, now);
+        gain.gain.linearRampToValueAtTime(0.35, now + 0.1);
+        gain.gain.setValueAtTime(0.35, now + duration - 0.15);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
       } catch (e) {}
     }
 
@@ -2142,9 +2155,9 @@
       var jmlInput = document.getElementById('ai-jumlah');
       if (tipe === 'CAMPURAN') {
         wrap.classList.remove('hidden');
-        jmlInput.readOnly = true;
-        jmlInput.classList.add('bg-slate-100');
-        syncAiTotalFromBreakdown();
+        jmlInput.readOnly = false;
+        jmlInput.classList.remove('bg-slate-100');
+        syncBreakdownFromTotal();
       } else {
         wrap.classList.add('hidden');
         jmlInput.readOnly = false;
@@ -2258,19 +2271,25 @@
 
       var reader = new FileReader();
       if (file.name.toLowerCase().endsWith('.docx')) {
-    function onAiTipeChange() {
-      var tipe = document.getElementById('ai-tipe').value;
-      var wrap = document.getElementById('ai-campuran-wrap');
-      var jmlInput = document.getElementById('ai-jumlah');
-      if (tipe === 'CAMPURAN') {
-        wrap.classList.remove('hidden');
-        jmlInput.readOnly = false;
-        jmlInput.classList.remove('bg-slate-100');
-        syncAiTotalFromBreakdown();
+        reader.onload = function(ev) {
+          mammoth.extractRawText({ arrayBuffer: ev.target.result })
+            .then(function(result) {
+              payload.extractedText = result.value || '';
+              send();
+            })
+            .catch(function(err) {
+              btn.disabled = false; btn.textContent = 'Proses & Import Soal';
+              msg.textContent = 'Gagal membaca file DOCX: ' + (err.message || err);
+              msg.className = 'text-xs font-bold p-3 rounded-lg bg-red-50 text-red-700 border border-red-200';
+            });
+        };
+        reader.readAsArrayBuffer(file);
       } else {
-        wrap.classList.add('hidden');
-        jmlInput.readOnly = false;
-        jmlInput.classList.remove('bg-slate-100');
+        reader.onload = function(ev) {
+          payload.fileData = String(ev.target.result || '').split(',')[1] || '';
+          send();
+        };
+        reader.readAsDataURL(file);
       }
     }
 
