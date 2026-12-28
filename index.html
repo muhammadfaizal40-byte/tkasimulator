@@ -1311,7 +1311,9 @@
       showSection('login-view');
     }
 
-    restoreSession();
+    // Selalu tampilkan halaman Login (Siswa / Guru) saat link pertama kali dibuka
+    clearSession();
+    showSection('login-view');
 
     function refreshTokenInfo() {
       document.getElementById('cf-token-display').textContent = sessionToken || '...';
