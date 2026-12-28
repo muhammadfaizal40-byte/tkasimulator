@@ -624,6 +624,7 @@
                     <option value="PG">Hanya PG</option>
                     <option value="PGK">Hanya PGK (Lebih dari 1)</option>
                     <option value="BST">Hanya Benar / Salah</option>
+                    <option value="MJD">Hanya Menjodohkan</option>
                   </select>
                   <select id="bulk-del-kelas" class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white font-semibold">
                     <option value="">Semua Kelas</option>
@@ -681,7 +682,8 @@
                       <option value="PG">Pilihan Ganda (1 Jawaban)</option>
                       <option value="PGK">Jawaban Lebih dari Satu (PGK)</option>
                       <option value="BS">Benar / Salah (Tabel Pernyataan)</option>
-                      <option value="CAMPURAN" selected>Campuran (PG + PGK + BS)</option>
+                      <option value="MJD">Menjodohkan (Pasangan Pernyataan)</option>
+                      <option value="CAMPURAN" selected>Campuran (PG + PGK + BS + MJD)</option>
                     </select>
                   </div>
                 </div>
@@ -701,16 +703,6 @@
                     <input type="number" id="ai-jml-bs" min="0" max="100" value="6" oninput="syncAiTotalFromBreakdown()" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg bg-white text-sm font-bold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
                   </div>
                   <p class="sm:col-span-3 text-[11px] text-slate-500">Ubah <b>Jumlah Soal</b> agar rincian otomatis menyesuaikan, atau ubah rincian secara manual untuk menghitung total.</p>
-                </div>
-                  <div>
-                    <label class="block text-[11px] font-bold uppercase text-indigo-800 mb-1">Jumlah Soal PGK</label>
-                    <input type="number" id="ai-jml-pgk" min="0" max="100" value="3" oninput="syncAiTotalFromBreakdown()" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg bg-white text-sm font-bold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
-                  </div>
-                  <div>
-                    <label class="block text-[11px] font-bold uppercase text-indigo-800 mb-1">Jumlah Soal Benar/Salah</label>
-                    <input type="number" id="ai-jml-bs" min="0" max="100" value="3" oninput="syncAiTotalFromBreakdown()" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg bg-white text-sm font-bold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
-                  </div>
-                  <p class="sm:col-span-3 text-[11px] text-slate-500">Total otomatis dihitung dari penjumlahan PG + PGK + Benar/Salah (maksimal 100 soal).</p>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
@@ -827,8 +819,8 @@
 
                 <div class="max-w-md">
                   <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Kunci Jawaban</label>
-                  <input type="text" id="in-kunci" required placeholder="Contoh: A  |  A,C  |  B,S,B,S" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white font-bold uppercase focus:ring-2 focus:ring-blue-600 focus:outline-none">
-                  <p class="text-[11px] text-slate-500 mt-1">1 huruf (PG), pisah koma (PGK lebih dari satu), atau urutan B/S dipisah koma untuk tabel pernyataan (misal: <b>B,S,B,S</b>).</p>
+                  <input type="text" id="in-kunci" required placeholder="Contoh: A  |  A,C  |  B,S,B,S  |  1-A,2-B,3-C,4-D" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white font-bold uppercase focus:ring-2 focus:ring-blue-600 focus:outline-none">
+                  <p class="text-[11px] text-slate-500 mt-1">1 huruf (PG), pisah koma (PGK), urutan B/S (Benar/Salah), atau format pasangan <b>1-B,2-A,3-D,4-C</b> (Menjodohkan). Untuk <b>Menjodohkan</b>, isi Opsi A–D dengan format <b>Pernyataan Kiri || Pasangan Kanan</b>.</p>
                 </div>
 
                 <div id="soal-msg" class="hidden text-xs font-bold p-3 rounded-lg"></div>
@@ -1483,8 +1475,28 @@
     function detectQuestionType(kunci) {
       var k = String(kunci || '').trim().toUpperCase().replace(/\s+/g, '');
       if (/^[BS](,[BS])+$/i.test(k)) return 'BST';
+      if (/^[A-Z0-9]+-[A-Z0-9]+(,[A-Z0-9]+-[A-Z0-9]+)+$/i.test(k)) return 'MJD';
       if (k.indexOf(',') !== -1) return 'PGK';
       return 'PG';
+    }
+
+    function parseMenjodohkanOptions(opsiList) {
+      var left = [];
+      var right = [];
+      var hasSep = false;
+      opsiList.forEach(function(o, idx) {
+        var raw = String(o.t || '').trim();
+        var parts = raw.split(/\s*\|\|\s*|\s*\|\s*/);
+        if (parts.length >= 2) {
+          hasSep = true;
+          left.push({ key: String(idx + 1), text: parts[0].trim() });
+          right.push({ key: o.k, text: parts.slice(1).join(' | ').trim() });
+        } else {
+          left.push({ key: String(idx + 1), text: raw });
+          right.push({ key: o.k, text: 'Pasangan ' + o.k });
+        }
+      });
+      return { left: left, right: right, hasSep: hasSep };
     }
 
     function renderQuestion() {
@@ -1560,6 +1572,24 @@
         });
         html += '</tbody></table></div>';
         container.innerHTML = html;
+      } else if (tipe === 'MJD') {
+        var mjd = parseMenjodohkanOptions(opsiList);
+        var savedMjd = (answers[qIdx] && typeof answers[qIdx] === 'object' && !Array.isArray(answers[qIdx])) ? answers[qIdx] : {};
+        var htmlMjd = '<div class="overflow-x-auto"><table class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg overflow-hidden">' +
+          '<thead><tr class="bg-blue-50 border-b border-slate-300"><th class="p-3 text-left w-10">No</th><th class="p-3 text-left">Premis / Pernyataan</th><th class="p-3 text-left w-1/2">Pasangan Jawaban</th></tr></thead><tbody>';
+        mjd.left.forEach(function(l, i) {
+          var val = savedMjd[l.key] || '';
+          var optsHtml = '<option value="">-- Pilih Pasangan --</option>' + mjd.right.map(function(r) {
+            return '<option value="' + escapeHtml(r.key) + '"' + (val === r.key ? ' selected' : '') + '>' + escapeHtml(r.key + '. ' + r.text) + '</option>';
+          }).join('');
+          htmlMjd += '<tr class="border-b border-slate-200">' +
+            '<td class="p-3 font-bold text-blue-900">' + (i + 1) + '</td>' +
+            '<td class="p-3 leading-relaxed">' + escapeHtml(l.text) + '</td>' +
+            '<td class="p-3"><select onchange="setMJDAnswer(\'' + escapeHtml(l.key) + '\', this.value)" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">' + optsHtml + '</select></td>' +
+            '</tr>';
+        });
+        htmlMjd += '</tbody></table></div><p class="text-[11px] text-slate-500 italic mt-2">Catatan: Pilih pasangan yang paling tepat untuk setiap pernyataan di sebelah kiri.</p>';
+        container.innerHTML = htmlMjd;
       } else if (tipe === 'PGK') {
         var picked = Array.isArray(answers[qIdx]) ? answers[qIdx] : [];
         container.innerHTML = opsiList.map(function(o) {
@@ -1596,6 +1626,12 @@
       arr[idx] = val;
       answers[qIdx] = arr;
     }
+    function setMJDAnswer(leftKey, rightKey) {
+      var obj = (answers[qIdx] && typeof answers[qIdx] === 'object' && !Array.isArray(answers[qIdx])) ? Object.assign({}, answers[qIdx]) : {};
+      if (rightKey) obj[leftKey] = rightKey;
+      else delete obj[leftKey];
+      answers[qIdx] = obj;
+    }
     function toggleRagu() { ragu[qIdx] = document.getElementById('chk-ragu').checked; }
     function prevQuestion() { if (qIdx > 0) { qIdx--; renderQuestion(); } }
     function nextQuestion() { if (qIdx < activeQuestions.length - 1) { qIdx++; renderQuestion(); } }
@@ -1606,7 +1642,9 @@
       var grid = document.getElementById('nav-grid');
       grid.innerHTML = activeQuestions.map(function(_, i) {
         var ans = answers[i];
-        var filled = Array.isArray(ans) ? ans.filter(Boolean).length > 0 : !!ans;
+        var filled = Array.isArray(ans)
+          ? ans.filter(Boolean).length > 0
+          : (ans && typeof ans === 'object' ? Object.keys(ans).length > 0 : !!ans);
         var cls = 'bg-white border-slate-300 text-slate-700';
         if (i === qIdx) cls = 'bg-blue-700 border-blue-700 text-white';
         else if (ragu[i]) cls = 'bg-amber-400 border-amber-500 text-slate-900';
@@ -1639,6 +1677,15 @@
           var userArr = Array.isArray(ans) ? ans : [];
           jawabanStr = userArr.map(function(x) { return x || '-'; }).join(',');
           isBenar = keyArr.length > 0 && keyArr.every(function(kv, idx) { return userArr[idx] === kv; });
+        } else if (tipe === 'MJD') {
+          var pairKeys = k.split(',').filter(Boolean).sort();
+          var userObj = (ans && typeof ans === 'object' && !Array.isArray(ans)) ? ans : {};
+          var userPairs = pairKeys.map(function(pk) {
+            var leftK = pk.split('-')[0];
+            return leftK + '-' + (userObj[leftK] || '-');
+          });
+          jawabanStr = userPairs.join(',');
+          isBenar = pairKeys.length > 0 && userPairs.join(',') === pairKeys.join(',');
         } else if (tipe === 'PGK') {
           var keySorted = k.split(',').sort().join(',');
           var userSorted = Array.isArray(ans) ? ans.slice().sort().join(',') : '';
@@ -1863,6 +1910,7 @@
 
     function labelTipeSoal(t) {
       if (t === 'BST') return 'Benar/Salah';
+      if (t === 'MJD') return 'Menjodohkan';
       if (t === 'PGK') return 'PG Kompleks';
       return 'Pilihan Ganda';
     }
@@ -1884,14 +1932,14 @@
       var totalBenar = data.filter(function(d) { return d.benar; }).length;
       var pctBenar = total ? Math.round((totalBenar / total) * 100) : 0;
 
-      var tipeStats = { PG: { b: 0, t: 0 }, PGK: { b: 0, t: 0 }, BST: { b: 0, t: 0 } };
+      var tipeStats = { PG: { b: 0, t: 0 }, PGK: { b: 0, t: 0 }, BST: { b: 0, t: 0 }, MJD: { b: 0, t: 0 } };
       data.forEach(function(d) {
         var tp = tipeStats[d.tipe] ? d.tipe : 'PG';
         tipeStats[tp].t++;
         if (d.benar) tipeStats[tp].b++;
       });
 
-      var tipeKeys = ['PG', 'PGK', 'BST'];
+      var tipeKeys = ['PG', 'PGK', 'BST', 'MJD'];
       var tipeLabels = tipeKeys.map(labelTipeSoal);
       var tipePct = tipeKeys.map(function(k) {
         return tipeStats[k].t ? Math.round((tipeStats[k].b / tipeStats[k].t) * 100) : 0;
@@ -1944,7 +1992,7 @@
             datasets: [{
               label: 'Persentase Benar (%)',
               data: tipePct,
-              backgroundColor: ['#1d4ed8', '#0d9488', '#d97706'],
+              backgroundColor: ['#1d4ed8', '#0d9488', '#d97706', '#7c3aed'],
               borderRadius: 6
             }]
           },
@@ -2348,9 +2396,9 @@
 
       var tipe = detectQuestionType(q.kunci);
       document.getElementById('pv-tipe').textContent =
-        tipe === 'BST' ? 'Benar / Salah (Tabel)' : (tipe === 'PGK' ? 'Pilihan Ganda Kompleks' : 'Pilihan Ganda');
-
-      if (tipe === 'BST') {
+        tipe === 'BST' ? 'Benar / Salah (Tabel)'
+        : (tipe === 'MJD' ? 'Menjodohkan (Pasangan)'
+        : (tipe === 'PGK' ? 'Pilihan Ganda Kompleks' : 'Pilihan Ganda'));
         var bersih = qEl.innerText
           .replace(/^\s*[-•*]?\s*Opsi\s+[A-D]\s*:\s*.*$/gim, '')
           .replace(/\n{3,}/g, '\n\n')
@@ -2378,6 +2426,22 @@
         });
         html += '</tbody></table></div>';
         container.innerHTML = html;
+      } else if (tipe === 'MJD') {
+        var pvMjd = parseMenjodohkanOptions(opsiList);
+        var htmlPvMjd = '<div class="overflow-x-auto"><table class="w-full text-xs sm:text-sm border border-slate-300 rounded-lg overflow-hidden">' +
+          '<thead><tr class="bg-blue-50 border-b border-slate-300"><th class="p-3 text-left w-10">No</th><th class="p-3 text-left">Premis / Pernyataan</th><th class="p-3 text-left w-1/2">Pasangan Jawaban</th></tr></thead><tbody>';
+        pvMjd.left.forEach(function(l, i) {
+          var optsHtml = '<option value="">-- Pilih Pasangan --</option>' + pvMjd.right.map(function(r) {
+            return '<option value="' + escapeHtml(r.key) + '">' + escapeHtml(r.key + '. ' + r.text) + '</option>';
+          }).join('');
+          htmlPvMjd += '<tr class="border-b border-slate-200">' +
+            '<td class="p-3 font-bold text-blue-900">' + (i + 1) + '</td>' +
+            '<td class="p-3 leading-relaxed">' + escapeHtml(l.text) + '</td>' +
+            '<td class="p-3"><select class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white text-xs sm:text-sm font-semibold">' + optsHtml + '</select></td>' +
+            '</tr>';
+        });
+        htmlPvMjd += '</tbody></table></div><p class="text-[11px] text-slate-500 italic mt-2">Catatan: Pilih pasangan yang paling tepat untuk setiap pernyataan di sebelah kiri.</p>';
+        container.innerHTML = htmlPvMjd;
       } else if (tipe === 'PGK') {
         container.innerHTML = opsiList.map(function(o) {
           return '<label class="flex items-start gap-3 p-3.5 border border-slate-200 rounded-xl bg-white hover:bg-slate-50 cursor-pointer">' +
