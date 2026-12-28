@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -1205,23 +1206,27 @@
     function renderTextWithSVG(rawText) {
       var text = String(rawText || '');
       var cleaned = text
-        .replace(/\[\/?SVG\]/gi, '')
+        .replace(/\[\\?\/?SVG\]/gi, '')
+        .replace(/\[\\?\/?BACAAN\]/gi, '')
         .replace(/<br\s*\/?>/gi, '\n');
       var parts = cleaned.split(/(<svg[\s\S]*?<\/svg>)/gi);
-      return parts.map(function(part) {
-        if (/^<svg[\s\S]*?<\/svg>$/i.test(part.trim())) {
-          var svgCode = part.trim()
-            .replace(/<script[\s\S]*?<\/script>/gi, '')
-            .replace(/on\w+="[^"]*"/gi, '')
-            .replace(/on\w+='[^']*'/gi, '')
-            .replace(/<svg\b([^>]*)>/i, function(match, attrs) {
-              var cleanAttrs = attrs
-                .replace(/\sstyle="[^"]*"/gi, '')
-                .replace(/\sstyle='[^']*'/gi, '');
-              return '<svg' + cleanAttrs + ' style="max-width:100%;height:auto;overflow:visible;display:block;margin:0 auto;">';
-            });
-          return '<div class="my-3 flex justify-center overflow-x-auto bg-white px-6 py-4 rounded-lg border border-slate-200">' + svgCode + '</div>';
-        }
+      var matchBacaan = rawPertanyaan.match(/\[BACAAN\]([\s\S]*?)\[\\?\/BACAAN\]/i);
+      if (matchBacaan) {
+        var teksBacaan = matchBacaan[1].replace(/\[\\?\/?BACAAN\]/gi, '').trim();
+        var sisaPertanyaan = rawPertanyaan
+          .replace(/\[BACAAN\][\s\S]*?\[\\?\/BACAAN\]/gi, '')
+          .replace(/\[\\?\/?BACAAN\]/gi, '')
+          .trim();
+        bacaanEl.innerHTML = renderTextWithSVG(teksBacaan);
+        bacaanPanel.classList.remove('hidden');
+        grid.classList.add('lg:grid-cols-2');
+        qEl.innerHTML = renderTextWithSVG(sisaPertanyaan || 'Berdasarkan teks/narasi di samping, pilih atau tentukan jawaban yang benar!');
+      } else {
+        bacaanEl.innerHTML = '';
+        bacaanPanel.classList.add('hidden');
+        grid.classList.remove('lg:grid-cols-2');
+        qEl.innerHTML = renderTextWithSVG(rawPertanyaan.replace(/\[\\?\/?BACAAN\]/gi, '').trim() || 'Pertanyaan belum tersedia.');
+      }
         return escapeHtml(part).replace(/\n/g, '<br>');
       }).join('');
     }
@@ -1258,20 +1263,20 @@
       .catch(function(e) { err(e.message || String(e)); });
     }
 
-    function runGet(action, ok, err) {
-      fetch(GAS_URL + '?action=' + encodeURIComponent(action))
-      .then(function(r) { return r.json(); })
-      .then(ok)
-      .catch(function(e) { err(e.message || String(e)); });
-    }
-
-    (function initDOB() {
-      var hSel = document.getElementById('cf-tgl-hari');
-      for (var d = 1; d <= 31; d++) {
-        var opt = document.createElement('option');
-        var v = d < 10 ? '0' + d : '' + d;
-        opt.value = v; opt.textContent = v;
-        hSel.appendChild(opt);
+      var matchBacaan = rawPertanyaan.match(/\[BACAAN\]([\s\S]*?)\[\\?\/BACAAN\]/i);
+      if (matchBacaan) {
+        bacaanEl.innerHTML = renderTextWithSVG(matchBacaan[1].replace(/\[\\?\/?BACAAN\]/gi, '').trim());
+        bacaanPanel.classList.remove('hidden');
+        grid.classList.add('lg:grid-cols-2');
+        qEl.innerHTML = renderTextWithSVG(rawPertanyaan
+          .replace(/\[BACAAN\][\s\S]*?\[\\?\/BACAAN\]/gi, '')
+          .replace(/\[\\?\/?BACAAN\]/gi, '')
+          .trim() || 'Berdasarkan teks/narasi di samping, pilih atau tentukan jawaban yang benar!');
+      } else {
+        bacaanEl.innerHTML = '';
+        bacaanPanel.classList.add('hidden');
+        grid.classList.remove('lg:grid-cols-2');
+        qEl.innerHTML = renderTextWithSVG(rawPertanyaan.replace(/\[\\?\/?BACAAN\]/gi, '').trim() || 'Pertanyaan belum tersedia.');
       }
       var tSel = document.getElementById('cf-tgl-tahun');
       for (var y = 2016; y >= 2005; y--) {
@@ -2830,3 +2835,4 @@
   </script>
 </body>
 </html>
+```
