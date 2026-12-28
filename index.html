@@ -146,8 +146,8 @@
     <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="flex items-center gap-1.5 shrink-0">
-          <img src="https://upload.wikimedia.org/wikipedia/commons/e/e5/Lambang_Kabupaten_Donggala_%282015-sekarang%29.png" alt="Logo Kabupaten Donggala" class="h-9 w-auto bg-white/95 rounded-full p-0.5">
-          <img src="https://upload.wikimedia.org/wikipedia/commons/e/eb/Logo-Tut-Wuri-Handayani-PNG-Warna.png" alt="Logo Tut Wuri Handayani" class="h-9 w-auto bg-white/95 rounded-full p-0.5">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/e/e5/Lambang_Kabupaten_Donggala_%282015-sekarang%29.png" alt="Logo Kabupaten Donggala" class="h-9 w-9 object-contain bg-transparent border border-white/70 rounded-full p-0.5">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/e/eb/Logo-Tut-Wuri-Handayani-PNG-Warna.png" alt="Logo Tut Wuri Handayani" class="h-9 w-9 object-contain bg-transparent border border-white/70 rounded-full p-0.5">
         </div>
         <div>
           <h1 class="text-sm sm:text-base font-extrabold tracking-wide leading-tight">SIMULASI TKA — SMPN 3 BANAWA</h1>
@@ -614,8 +614,7 @@
               <div class="tka-card border border-slate-200 overflow-hidden">
                 <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/70 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                   <div>
-                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Jumlah Soal (Bebas)</label>
-                    <input type="number" id="ai-jumlah" min="1" value="20" required oninput="syncBreakdownFromTotal()" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+                    <h4 class="text-sm font-extrabold text-blue-900">Daftar Bank Soal Tersimpan</h4>
                   </div>
                   <div class="flex flex-wrap items-center gap-2">
                     <input type="text" id="filter-soal-text" oninput="soalPage = 1; renderBankSoalTable()" placeholder="Cari soal / mapel..." class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none">
@@ -683,8 +682,8 @@
                     <input type="text" id="ai-mapel" required placeholder="Contoh: Matematika" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-indigo-600 focus:outline-none">
                   </div>
                   <div>
-                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Jumlah Soal (1–100)</label>
-                    <input type="number" id="ai-jumlah" min="1" max="100" value="20" required oninput="syncBreakdownFromTotal()" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Jumlah Soal (Bebas)</label>
+                    <input type="number" id="ai-jumlah" min="1" value="20" required oninput="syncBreakdownFromTotal()" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-indigo-600 focus:outline-none">
                   </div>
                   <div>
                     <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Kesulitan</label>
@@ -717,21 +716,21 @@
                 <div id="ai-campuran-wrap" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-white border border-indigo-200 rounded-lg p-3.5">
                   <div>
                     <label class="block text-[11px] font-bold uppercase text-indigo-800 mb-1">Jumlah Soal PG</label>
-                    <input type="number" id="ai-jml-pg" min="0" max="100" value="6" oninput="syncAiTotalFromBreakdown()" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg bg-white text-sm font-bold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+                    <input type="number" id="ai-jml-pg" min="0" max="100" value="6" oninput="syncAiTotalFromBreakdown('pg')" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg bg-white text-sm font-bold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
                   </div>
                   <div>
                     <label class="block text-[11px] font-bold uppercase text-indigo-800 mb-1">Jumlah Soal MCMA</label>
-                    <input type="number" id="ai-jml-pgk" min="0" max="100" value="5" oninput="syncAiTotalFromBreakdown()" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg bg-white text-sm font-bold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+                    <input type="number" id="ai-jml-pgk" min="0" max="100" value="5" oninput="syncAiTotalFromBreakdown('pgk')" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg bg-white text-sm font-bold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
                   </div>
                   <div>
                     <label class="block text-[11px] font-bold uppercase text-indigo-800 mb-1">Jumlah Soal Benar/Salah</label>
-                    <input type="number" id="ai-jml-bs" min="0" max="100" value="5" oninput="syncAiTotalFromBreakdown()" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg bg-white text-sm font-bold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+                    <input type="number" id="ai-jml-bs" min="0" max="100" value="5" oninput="syncAiTotalFromBreakdown('bs')" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg bg-white text-sm font-bold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
                   </div>
                   <div>
                     <label class="block text-[11px] font-bold uppercase text-indigo-800 mb-1">Jumlah Soal Menjodohkan</label>
-                    <input type="number" id="ai-jml-mjd" min="0" max="100" value="4" oninput="syncAiTotalFromBreakdown()" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg bg-white text-sm font-bold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+                    <input type="number" id="ai-jml-mjd" min="0" max="100" value="4" oninput="syncAiTotalFromBreakdown('mjd')" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg bg-white text-sm font-bold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
                   </div>
-                  <p class="sm:col-span-2 lg:col-span-4 text-[11px] text-slate-500">Ubah <b>Jumlah Soal</b> agar rincian otomatis menyesuaikan, atau ubah rincian secara manual untuk menghitung total.</p>
+                  <p class="sm:col-span-2 lg:col-span-4 text-[11px] text-slate-500">Total <b>Jumlah Soal</b> tetap terkunci. Jika Anda mengubah salah satu jenis soal, jenis soal lainnya akan otomatis menyesuaikan sisanya.</p>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
@@ -1105,29 +1104,30 @@
       var headers = rows[0].map(function(h) { return String(h || '').trim().toLowerCase(); });
       return rows.slice(1).map(function(r) {
         var obj = {};
-        headers.forEach(function(h, i) { obj[h] = r[i]; });
+        headers.forEach(function(h, i) {
+          if (h) obj[h] = r[i];
+        });
         return obj;
       });
     }
 
-    function getExactCol(obj, names, fallback) {
-      if (fallback === undefined) fallback = '';
-      for (var i = 0; i < names.length; i++) {
-        var key = names[i].toLowerCase();
-        if (obj[key] !== undefined && String(obj[key]).trim() !== '') {
-          return obj[key];
+    function getExactCol(obj, keys, fallback) {
+      for (var i = 0; i < keys.length; i++) {
+        var k = String(keys[i]).toLowerCase();
+        if (Object.prototype.hasOwnProperty.call(obj, k) && obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== '') {
+          return obj[k];
         }
       }
       return fallback;
     }
 
-    function pickCol(obj, candidates, fallback) {
-      if (fallback === undefined) fallback = '';
-      for (var i = 0; i < candidates.length; i++) {
-        var c = candidates[i];
-        for (var key in obj) {
-          if (key.indexOf(c) !== -1 && obj[key] !== undefined && String(obj[key]).trim() !== '') {
-            return obj[key];
+    function pickCol(obj, keywords, fallback) {
+      var objKeys = Object.keys(obj);
+      for (var i = 0; i < keywords.length; i++) {
+        var kw = String(keywords[i]).toLowerCase();
+        for (var j = 0; j < objKeys.length; j++) {
+          if (objKeys[j].indexOf(kw) !== -1 && obj[objKeys[j]] !== undefined && String(obj[objKeys[j]]).trim() !== '') {
+            return obj[objKeys[j]];
           }
         }
       }
@@ -1135,7 +1135,7 @@
     }
 
     function escapeHtml(str) {
-      return String(str || '')
+      return String(str === undefined || str === null ? '' : str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -1144,8 +1144,54 @@
     }
 
     function typesetMath() {
-      if (window.MathJax && MathJax.typesetPromise) {
-        MathJax.typesetPromise().catch(function() {});
+      try {
+        if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+          window.MathJax.typesetPromise().catch(function() {});
+        }
+      } catch (e) {}
+    }
+
+    function syncAiTotalFromBreakdown(changedField) {
+      var total = Math.max(0, Number(document.getElementById('ai-jumlah').value) || 0);
+      var el = {
+        pg: document.getElementById('ai-jml-pg'),
+        pgk: document.getElementById('ai-jml-pgk'),
+        bs: document.getElementById('ai-jml-bs'),
+        mjd: document.getElementById('ai-jml-mjd')
+      };
+
+      var val = Math.max(0, Math.min(Number(el[changedField].value) || 0, total));
+      el[changedField].value = val;
+
+      var remaining = total - val;
+      var others = ['pg', 'pgk', 'bs', 'mjd'].filter(function(k) { return k !== changedField; });
+      var otherSum = others.reduce(function(acc, k) {
+        return acc + Math.max(0, Number(el[k].value) || 0);
+      }, 0);
+
+      if (remaining === 0) {
+        others.forEach(function(k) { el[k].value = 0; });
+        return;
+      }
+
+      if (otherSum === 0) {
+        var base = Math.floor(remaining / others.length);
+        var rem = remaining % others.length;
+        others.forEach(function(k, idx) {
+          el[k].value = base + (idx < rem ? 1 : 0);
+        });
+      } else {
+        var distributed = 0;
+        others.forEach(function(k, idx) {
+          if (idx === others.length - 1) {
+            el[k].value = Math.max(0, remaining - distributed);
+          } else {
+            var cur = Math.max(0, Number(el[k].value) || 0);
+            var next = Math.round((cur / otherSum) * remaining);
+            el[k].value = next;
+            distributed += next;
+          }
+        });
       }
     }
 
@@ -1353,8 +1399,8 @@
       runPost({ action: 'loginGuru', username: u, token: p }, function(res) {
         btn.disabled = false; btn.textContent = 'Masuk Dashboard Guru';
         if (res.status === 'success') {
-          currentUser = { name: res.name, role: 'guru' };
-          sessionToken = '';
+          currentUser = { role: 'guru', name: res.name };
+          sessionToken = p;
           saveSession();
           document.getElementById('hdr-name').textContent = res.name;
           document.getElementById('hdr-meta').textContent = 'Proktor / Guru';
@@ -1377,51 +1423,17 @@
       examActive = false;
       if (timerRef) clearInterval(timerRef);
       exitFullScreen();
-      clearSession();
       currentUser = null;
       sessionToken = '';
+      clearSession();
       document.getElementById('header-right').classList.add('hidden');
       showSection('login-view');
     }
 
+    // Selalu mulai dari halaman login pertama kali saat halaman dibuka / direfresh
     (function restoreSession() {
-      try {
-        var raw = localStorage.getItem(SESSION_KEY);
-        if (!raw) {
-          showSection('login-view');
-          return;
-        }
-        var sess = JSON.parse(raw);
-        if (!sess || !sess.user) {
-          showSection('login-view');
-          return;
-        }
-        currentUser = sess.user;
-        sessionToken = sess.token || '';
-        document.getElementById('header-right').classList.remove('hidden');
-
-        if (currentUser.role === 'guru') {
-          document.getElementById('hdr-name').textContent = currentUser.name;
-          document.getElementById('hdr-meta').textContent = 'Proktor / Guru';
-          showSection('guru-view');
-          loadDurasiCBT();
-          refreshGuruData();
-        } else {
-          document.getElementById('hdr-name').textContent = currentUser.name;
-          document.getElementById('hdr-meta').textContent = 'NISN: ' + currentUser.nisn + ' • Kelas ' + currentUser.kelas;
-          document.getElementById('cf-nisn-input').value = currentUser.nisn;
-          document.getElementById('cf-nama-readonly').value = currentUser.name;
-          document.getElementById('cf-nama-ketik').value = currentUser.name;
-          document.getElementById('cf-token-display').textContent = sessionToken;
-          document.getElementById('cf-token-input').value = '';
-          showSection('confirm-view');
-          loadDurasiCBT();
-          loadQuestionsForStudent();
-        }
-      } catch (e) {
-        clearSession();
-        showSection('login-view');
-      }
+      clearSession();
+      showSection('login-view');
     })();
 
     function refreshTokenInfo() {
