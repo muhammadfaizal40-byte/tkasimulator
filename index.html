@@ -649,7 +649,7 @@
                   </div>
                   <div>
                     <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Jumlah Soal (1–100)</label>
-                    <input type="number" id="ai-jumlah" min="1" max="100" value="10" required oninput="syncBreakdownFromTotal()" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+                    <input type="number" id="ai-jumlah" min="1" max="100" value="20" required oninput="syncBreakdownFromTotal()" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-indigo-600 focus:outline-none">
                   </div>
                   <div>
                     <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Kesulitan</label>
@@ -692,6 +692,16 @@
                     <input type="number" id="ai-jml-bs" min="0" max="100" value="3" oninput="syncAiTotalFromBreakdown()" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg bg-white text-sm font-bold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
                   </div>
                   <p class="sm:col-span-3 text-[11px] text-slate-500">Total otomatis dihitung dari penjumlahan PG + PGK + Benar/Salah (maksimal 100 soal).</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span class="font-bold text-slate-600 mr-1">Pilih Cepat Jumlah Soal:</span>
+                  <button type="button" onclick="setQuickAiJumlah(10)" class="px-2.5 py-1 rounded-md border border-indigo-200 bg-white hover:bg-indigo-100 text-indigo-800 font-bold transition">10</button>
+                  <button type="button" onclick="setQuickAiJumlah(20)" class="px-2.5 py-1 rounded-md border border-indigo-200 bg-white hover:bg-indigo-100 text-indigo-800 font-bold transition">20</button>
+                  <button type="button" onclick="setQuickAiJumlah(30)" class="px-2.5 py-1 rounded-md border border-indigo-200 bg-white hover:bg-indigo-100 text-indigo-800 font-bold transition">30</button>
+                  <button type="button" onclick="setQuickAiJumlah(40)" class="px-2.5 py-1 rounded-md border border-indigo-200 bg-white hover:bg-indigo-100 text-indigo-800 font-bold transition">40</button>
+                  <button type="button" onclick="setQuickAiJumlah(50)" class="px-2.5 py-1 rounded-md border border-indigo-200 bg-white hover:bg-indigo-100 text-indigo-800 font-bold transition">50</button>
+                  <button type="button" onclick="setQuickAiJumlah(100)" class="px-2.5 py-1 rounded-md border border-indigo-200 bg-white hover:bg-indigo-100 text-indigo-800 font-bold transition">100</button>
                 </div>
 
                 <div>
@@ -2160,6 +2170,16 @@
       document.getElementById('ai-jml-bs').value = bs;
     }
 
+    function setQuickAiJumlah(total) {
+      var input = document.getElementById('ai-jumlah');
+      if (input) {
+        input.value = total;
+      }
+      if (document.getElementById('ai-tipe').value === 'CAMPURAN') {
+        syncBreakdownFromTotal();
+      }
+    }
+
     onAiTipeChange();
 
     function handleGenerateAI(e) {
@@ -2238,19 +2258,19 @@
 
       var reader = new FileReader();
       if (file.name.toLowerCase().endsWith('.docx')) {
-        reader.onload = function(ev) {
-          mammoth.extractRawText({ arrayBuffer: ev.target.result })
-            .then(function(r) { payload.extractedText = r.value; send(); })
-            .catch(function(err) { btn.disabled = false; btn.textContent = 'Proses & Import Soal'; alert('Gagal baca DOCX: ' + err); });
-        };
-        reader.readAsArrayBuffer(file);
+    function onAiTipeChange() {
+      var tipe = document.getElementById('ai-tipe').value;
+      var wrap = document.getElementById('ai-campuran-wrap');
+      var jmlInput = document.getElementById('ai-jumlah');
+      if (tipe === 'CAMPURAN') {
+        wrap.classList.remove('hidden');
+        jmlInput.readOnly = false;
+        jmlInput.classList.remove('bg-slate-100');
+        syncAiTotalFromBreakdown();
       } else {
-        reader.onload = function(ev) {
-          payload.base64Data = ev.target.result.split(',')[1];
-          payload.mimeType = 'application/pdf';
-          send();
-        };
-        reader.readAsDataURL(file);
+        wrap.classList.add('hidden');
+        jmlInput.readOnly = false;
+        jmlInput.classList.remove('bg-slate-100');
       }
     }
 
