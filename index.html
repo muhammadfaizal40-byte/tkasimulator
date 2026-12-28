@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -1080,10 +1081,6 @@
       } catch (e) {}
     }
 
-    function clearSession() {
-      try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
-    }
-
     function applyDarkMode(isDark) {
       document.body.classList.toggle('dark', isDark);
       var icon = document.getElementById('dark-mode-icon');
@@ -1432,51 +1429,14 @@
       showSection('login-view');
     }
 
-    // Pulihkan sesi hanya saat refresh di tab yang sama (sessionStorage).
-    // Saat pertama kali membuka link di tab baru, selalu mulai dari halaman login.
+    // Selalu mulai dari halaman login saat link dibuka / dimuat ulang
     (function restoreSession() {
-      try {
-        // Bersihkan sisa sesi lama dari localStorage jika masih ada
-        try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
-        var raw = sessionStorage.getItem(SESSION_KEY);
-        if (!raw) {
-          showSection('login-view');
-          return;
-        }
-        var saved = JSON.parse(raw);
-        if (!saved || !saved.user) {
-          showSection('login-view');
-          return;
-        }
-        currentUser = saved.user;
-        sessionToken = saved.token || '';
-
-        if (currentUser.role === 'guru') {
-          document.getElementById('hdr-name').textContent = currentUser.name || 'Guru';
-          document.getElementById('hdr-meta').textContent = 'Proktor / Guru';
-          document.getElementById('header-right').classList.remove('hidden');
-          showSection('guru-view');
-          loadDurasiCBT();
-          refreshGuruData();
-        } else {
-          document.getElementById('hdr-name').textContent = currentUser.name || '';
-          document.getElementById('hdr-meta').textContent = 'NISN: ' + (currentUser.nisn || '') + ' • Kelas ' + (currentUser.kelas || '');
-          document.getElementById('header-right').classList.remove('hidden');
-
-          document.getElementById('cf-nisn-input').value = currentUser.nisn || '';
-          document.getElementById('cf-nama-readonly').value = currentUser.name || '';
-          document.getElementById('cf-nama-ketik').value = currentUser.name || '';
-          document.getElementById('cf-token-display').textContent = sessionToken;
-          document.getElementById('cf-token-input').value = '';
-
-          showSection('confirm-view');
-          loadDurasiCBT();
-          loadQuestionsForStudent();
-        }
-      } catch (e) {
-        clearSession();
-        showSection('login-view');
-      }
+      clearSession();
+      currentUser = null;
+      sessionToken = '';
+      var hdrRight = document.getElementById('header-right');
+      if (hdrRight) hdrRight.classList.add('hidden');
+      showSection('login-view');
     })();
 
     function refreshTokenInfo() {
