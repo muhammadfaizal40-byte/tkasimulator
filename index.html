@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -1394,48 +1395,48 @@
       errEl.classList.add('hidden');
       btn.disabled = true; btn.textContent = 'Memeriksa...';
 
-      runPost({ action: 'loginGuru', username: u, token: p }, function(res) {
-        btn.disabled = false; btn.textContent = 'Masuk Dashboard Guru';
-        if (res.status === 'success') {
-          currentUser = { role: 'guru', name: res.name };
-          sessionToken = p;
-          saveSession();
-          document.getElementById('hdr-name').textContent = res.name;
+    // Pulihkan sesi saat halaman di-refresh di tab yang sama (menggunakan sessionStorage)
+    // Tab baru / klik link pertama kali tetap mulai dari halaman Login
+    (function restoreSession() {
+      try {
+        var raw = sessionStorage.getItem(SESSION_KEY);
+        if (!raw) {
+          showSection('login-view');
+          return;
+        }
+        var data = JSON.parse(raw);
+        if (!data || !data.user) {
+          clearSession();
+          showSection('login-view');
+          return;
+        }
+        currentUser = data.user;
+        sessionToken = data.token || '';
+        var hdrRight = document.getElementById('header-right');
+        if (currentUser.role === 'guru') {
+          document.getElementById('hdr-name').textContent = currentUser.name || 'Guru';
           document.getElementById('hdr-meta').textContent = 'Proktor / Guru';
-          document.getElementById('header-right').classList.remove('hidden');
+          if (hdrRight) hdrRight.classList.remove('hidden');
           showSection('guru-view');
           loadDurasiCBT();
           refreshGuruData();
         } else {
-          errEl.textContent = res.message;
-          errEl.classList.remove('hidden');
+          document.getElementById('hdr-name').textContent = currentUser.name || 'Peserta';
+          document.getElementById('hdr-meta').textContent = 'NISN: ' + (currentUser.nisn || '-') + ' • Kelas ' + (currentUser.kelas || '-');
+          if (hdrRight) hdrRight.classList.remove('hidden');
+          document.getElementById('cf-nisn-input').value = currentUser.nisn || '';
+          document.getElementById('cf-nama-readonly').value = currentUser.name || '';
+          document.getElementById('cf-nama-ketik').value = currentUser.name || '';
+          document.getElementById('cf-token-display').textContent = sessionToken;
+          document.getElementById('cf-token-input').value = '';
+          showSection('confirm-view');
+          loadDurasiCBT();
+          loadQuestionsForStudent();
         }
-      }, function(err) {
-        btn.disabled = false; btn.textContent = 'Masuk Dashboard Guru';
-        errEl.textContent = 'Koneksi gagal: ' + err;
-        errEl.classList.remove('hidden');
-      });
-    }
-
-    function logout() {
-      examActive = false;
-      if (timerRef) clearInterval(timerRef);
-      exitFullScreen();
-      currentUser = null;
-      sessionToken = '';
-      clearSession();
-      document.getElementById('header-right').classList.add('hidden');
-      showSection('login-view');
-    }
-
-    // Selalu mulai dari halaman login saat link dibuka / dimuat ulang
-    (function restoreSession() {
-      clearSession();
-      currentUser = null;
-      sessionToken = '';
-      var hdrRight = document.getElementById('header-right');
-      if (hdrRight) hdrRight.classList.add('hidden');
-      showSection('login-view');
+      } catch (e) {
+        clearSession();
+        showSection('login-view');
+      }
     })();
 
     function refreshTokenInfo() {
