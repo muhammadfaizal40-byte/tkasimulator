@@ -1583,7 +1583,7 @@
         mjd.left.forEach(function(l, i) {
           var curVal = savedMjd[l.key] || '';
           var optsHtml = '<option value="">-- Pilih Pasangan --</option>' + mjd.right.map(function(r) {
-            return '<option value="' + escapeHtml(r.key) + '" ' + (curVal === r.key ? 'selected' : '') + '>' + escapeHtml(r.key + '. ' + r.text) + '</option>';
+            return '<option value="' + escapeHtml(r.key) + '" ' + (curVal === r.key ? 'selected' : '') + '>' + escapeHtml(r.text) + '</option>';
           }).join('');
           htmlMjd += '<tr class="border-b border-slate-200">' +
             '<td class="p-3 font-bold text-blue-900">' + (i + 1) + '</td>' +
@@ -2442,7 +2442,7 @@
           '<thead><tr class="bg-blue-50 border-b border-slate-300"><th class="p-3 text-left w-10">No</th><th class="p-3 text-left">Premis / Pernyataan</th><th class="p-3 text-left w-1/2">Pasangan Jawaban</th></tr></thead><tbody>';
         pvMjd.left.forEach(function(l, i) {
           var optsHtml = '<option value="">-- Pilih Pasangan --</option>' + pvMjd.right.map(function(r) {
-            return '<option value="' + escapeHtml(r.key) + '">' + escapeHtml(r.key + '. ' + r.text) + '</option>';
+            return '<option value="' + escapeHtml(r.key) + '">' + escapeHtml(r.text) + '</option>';
           }).join('');
           htmlPvMjd += '<tr class="border-b border-slate-200">' +
             '<td class="p-3 font-bold text-blue-900">' + (i + 1) + '</td>' +
