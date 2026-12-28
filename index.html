@@ -582,8 +582,15 @@
                     <h4 class="text-sm font-extrabold text-blue-900">Daftar Bank Soal Tersimpan</h4>
                     <p id="bank-soal-info" class="text-[11px] text-slate-500">Menampilkan maksimal 50 soal terbaru agar ringan.</p>
                   </div>
-                  <div class="flex flex-wrap gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
                     <input type="text" id="filter-soal-text" oninput="renderBankSoalTable()" placeholder="Cari soal / mapel..." class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none">
+                    <select id="bulk-del-tipe" class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white font-semibold focus:ring-2 focus:ring-blue-600 focus:outline-none" title="Filter Jenis Soal untuk Hapus Massal">
+                      <option value="SEMUA">Semua Jenis</option>
+                      <option value="PG">Hanya PG</option>
+                      <option value="PGK">Hanya MCMA (Lebih dari 1)</option>
+                      <option value="BST">Hanya Benar / Salah</option>
+                      <option value="MJD">Hanya Menjodohkan</option>
+                    </select>
                     <select id="filter-soal-kelas" onchange="renderBankSoalTable()" class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white font-semibold focus:ring-2 focus:ring-blue-600 focus:outline-none">
                       <option value="">Semua Kelas</option>
                     </select>
@@ -592,6 +599,9 @@
                     </select>
                     <button type="button" onclick="openPreviewMapel()" class="bg-blue-700 hover:bg-blue-800 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold transition shadow-sm">
                       Preview Semua Soal
+                    </button>
+                    <button type="button" onclick="hapusSoalMassal()" class="bg-red-600 hover:bg-red-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold transition shadow-sm">
+                      Hapus Massal
                     </button>
                   </div>
                 </div>
@@ -609,30 +619,6 @@
                     </thead>
                     <tbody id="tbody-soal" class="divide-y divide-slate-200"></tbody>
                   </table>
-                </div>
-              </div>
-
-              <!-- Hapus Massal -->
-              <div class="tka-card border border-red-200 bg-red-50/40 p-4 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h4 class="text-xs sm:text-sm font-extrabold text-red-900">Hapus Massal Soal</h4>
-                  <p class="text-[11px] text-slate-600">Hapus sekaligus berdasarkan jenis, kelas, atau mata pelajaran.</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <select id="bulk-del-tipe" class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white font-semibold">
-                    <option value="SEMUA">Semua Jenis</option>
-                    <option value="PG">Hanya PG</option>
-                    <option value="PGK">Hanya MCMA (Lebih dari 1)</option>
-                    <option value="BST">Hanya Benar / Salah</option>
-                    <option value="MJD">Hanya Menjodohkan</option>
-                  </select>
-                  <select id="bulk-del-kelas" class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white font-semibold">
-                    <option value="">Semua Kelas</option>
-                  </select>
-                  <select id="bulk-del-mapel" class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white font-semibold">
-                    <option value="">Semua Mapel</option>
-                  </select>
-                  <button type="button" onclick="hapusSoalMassal()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-1.5 rounded-lg text-xs font-bold transition shadow-sm">Hapus Massal</button>
                 </div>
               </div>
             </div>
@@ -2226,8 +2212,8 @@
 
     function hapusSoalMassal() {
       var tipe = document.getElementById('bulk-del-tipe').value;
-      var kls = document.getElementById('bulk-del-kelas').value.trim();
-      var mapel = document.getElementById('bulk-del-mapel').value.trim();
+      var kls = document.getElementById('filter-soal-kelas').value.trim();
+      var mapel = document.getElementById('filter-soal-mapel').value.trim();
       if (!confirm('Yakin ingin menghapus soal secara massal sesuai filter yang dipilih?')) return;
       runPost({ action: 'deleteSoalBulk', tipe: tipe, kelas: kls, mapel: mapel }, function(res) {
         alert(res.message);
