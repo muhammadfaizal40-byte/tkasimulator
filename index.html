@@ -1806,10 +1806,16 @@
     // KONFIGURASI URL GOOGLE APPS SCRIPT
     // URL Web App (/exec) deployment Code.gs terpasang otomatis di bawah.
     // =========================================================================
-    var DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzXSQmX9x_2DnJ5VVWMGL2Ugxoof1CR_2EVtK_ekypDJR1Mq8f81j2cg1ZaBJ7LKQb5/exec';
+    var DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwNPjXvIjJsct5Op3lmLarXrQnhUsXsC9nIhri4_DT6K96w09LcwjjsEnRLfgxkUUTR/exec';
     function getStoredGasUrl() {
       try {
-        return (localStorage.getItem('tka_gas_url') || '').trim();
+        var saved = (localStorage.getItem('tka_gas_url') || '').trim();
+        // Abaikan & bersihkan URL deployment lama jika masih tersimpan di browser
+        if (saved.indexOf('AKfycbzXSQmX9x_2DnJ5VVWMGL2Ugxoof1CR_2EVtK_ekypDJR1Mq8f81j2cg1ZaBJ7LKQb5') !== -1) {
+          localStorage.removeItem('tka_gas_url');
+          return '';
+        }
+        return saved;
       } catch (e) {
         return '';
       }
