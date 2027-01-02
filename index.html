@@ -159,6 +159,24 @@
       background-color: #1e293b !important;
     }
 
+    /* Kartu Informasi Soal Khusus Guru (Pop-up, Preview & Analisis) */
+    .guru-kisi-card {
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+    body.dark .guru-kisi-card {
+      background-color: #0f172a !important;
+      border-color: #334155 !important;
+      color: #e2e8f0 !important;
+    }
+    body.dark .bg-violet-50, body.dark .bg-violet-50\/60 {
+      background-color: #2e106533 !important;
+      border-color: #7c3aed55 !important;
+    }
+    body.dark .text-violet-900, body.dark .text-violet-800 {
+      color: #c4b5fd !important;
+    }
+
     body.dark footer { background-color: #0f172a !important; border-color: #334155 !important; color: #94a3b8 !important; }
     body.dark input:not([type="checkbox"]):not([type="radio"]),
     body.dark select,
@@ -701,11 +719,11 @@
               <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
                 <div>
                   <h4 class="text-sm font-extrabold text-blue-900">Filter Pemetaan Kelemahan Menjawab Soal</h4>
-                  <p class="text-[11px] text-slate-500">Pilih mode kelompok atau individu untuk melihat grafik dan rincian butir soal.</p>
+                  <p class="text-[11px] text-slate-500">Pilih mode kelompok atau individu untuk melihat grafik, pemetaan level kognitif, dan rincian informasi per butir soal.</p>
                 </div>
                 <button type="button" onclick="hapusSemuaAnalisis()" class="bg-red-600 hover:bg-red-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold transition shadow-sm cursor-pointer">Bersihkan Data Analisis</button>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
                 <div>
                   <label class="block font-bold uppercase text-slate-500 mb-1">Mode Pemetaan</label>
                   <select id="an-mode" onchange="onAnalisisModeChange()" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white font-bold text-slate-800 focus:ring-2 focus:ring-blue-600 focus:outline-none">
@@ -723,6 +741,12 @@
                   <label class="block font-bold uppercase text-slate-500 mb-1">Filter Mata Pelajaran</label>
                   <select id="an-mapel" onchange="anPage = 1; renderAnalisis()" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white font-semibold text-slate-800 focus:ring-2 focus:ring-blue-600 focus:outline-none">
                     <option value="">Semua Mapel</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-bold uppercase text-slate-500 mb-1">Filter Level Kognitif</label>
+                  <select id="an-level" onchange="anPage = 1; renderAnalisis()" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white font-semibold text-slate-800 focus:ring-2 focus:ring-blue-600 focus:outline-none">
+                    <option value="">Semua Level</option>
                   </select>
                 </div>
                 <div id="an-siswa-wrap" class="hidden">
@@ -770,9 +794,31 @@
               </div>
             </div>
 
+            <!-- PEMETAAN LEVEL KOGNITIF & MATERI (KHUSUS GURU) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <div class="tka-card border border-slate-200 p-5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h5 class="text-sm font-extrabold text-blue-900">Pemetaan Ketepatan per Level Kognitif</h5>
+                  <span class="px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 text-[10px] font-bold">Khusus Guru</span>
+                </div>
+                <div id="an-level-map" class="space-y-2.5 text-xs"></div>
+              </div>
+              <div class="tka-card border border-slate-200 p-5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h5 class="text-sm font-extrabold text-blue-900">Materi &amp; Kompetensi Perlu Penguatan</h5>
+                  <span class="px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 text-[10px] font-bold">Kisi-Kisi</span>
+                </div>
+                <div id="an-materi-map" class="space-y-2.5 text-xs"></div>
+              </div>
+            </div>
+
             <div class="tka-card border border-slate-200 overflow-hidden">
-              <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50/70">
-                <h5 id="an-table-title" class="text-sm font-extrabold text-blue-900">Daftar Pemetaan Butir Soal Terlemah</h5>
+              <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h5 id="an-table-title" class="text-sm font-extrabold text-blue-900">Daftar Pemetaan Butir Soal Terlemah</h5>
+                  <p class="text-[11px] text-slate-500">Memuat informasi Materi, Kompetensi, Indikator, dan Level Kognitif khusus guru. Klik <b>Info</b> untuk melihat detail dalam pop-up.</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-violet-50 border border-violet-200 text-violet-800 text-[10px] font-bold">Info Kisi-Kisi Khusus Guru</span>
               </div>
               <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs sm:text-sm border-collapse">
@@ -956,21 +1002,18 @@
                   <button type="button" onclick="setQuickAiJumlah(40)" class="px-3 py-1 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold transition cursor-pointer">40</button>
                 </div>
 
-                <!-- Pilihan Kerangka Taksonomi Soal (Opsional & Fleksibel) -->
-                <div class="bg-white border border-indigo-200 rounded-xl p-3 sm:p-3.5 space-y-2.5">
+                <!-- Pilihan Kerangka Taksonomi Soal Bentuk Tab (Bloom / SOLO / Otomatis) -->
+                <div class="bg-white border border-indigo-200 rounded-xl p-3.5 sm:p-4 space-y-3">
                   <div class="flex flex-wrap items-start justify-between gap-2">
-                    <label for="ai-tax-enable" class="flex items-start gap-2.5 cursor-pointer select-none flex-1 min-w-0">
-                      <input type="checkbox" id="ai-tax-enable" onchange="toggleAiTaxonomyEnabled(this.checked)" class="mt-0.5 w-4 h-4 accent-indigo-700 shrink-0">
-                      <div class="min-w-0">
-                        <div class="flex flex-wrap items-center gap-1.5">
-                          <span class="text-xs font-extrabold uppercase tracking-wide text-indigo-900">Kerangka Taksonomi (Bloom / SOLO)</span>
-                          <span id="ai-tax-status-badge" class="px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-[10px] font-bold">Opsional • Nonaktif</span>
-                        </div>
-                        <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">Biarkan tidak dicentang jika ingin AI menyesuaikan otomatis mengikuti tingkat <b>Kesulitan</b>. Centang untuk mengatur level kognitif secara spesifik.</p>
+                    <div class="min-w-0 flex-1">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-xs font-extrabold uppercase tracking-wide text-indigo-900">Kerangka Taksonomi Soal (AI)</span>
+                        <span id="ai-tax-status-badge" class="px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 text-[10px] font-bold">Bloom (C3, C4)</span>
                       </div>
-                    </label>
+                      <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">Pilih tab <b>Taksonomi Bloom</b> atau <b>Taksonomi SOLO</b> untuk menyusun level kognitif soal. Informasi <b>Materi, Kompetensi, Indikator &amp; Level Kognitif</b> otomatis dibuat khusus untuk guru.</p>
+                    </div>
                     <button type="button" id="ai-tax-info-btn" onclick="toggleAiTaxonomyInfo()" aria-expanded="false" aria-controls="ai-tax-info-panel" class="px-2.5 py-1 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-[11px] font-bold transition shrink-0 flex items-center gap-1 cursor-pointer">
-                      <span>ℹ️</span><span>Info</span>
+                      <span>ℹ️</span><span>Panduan</span>
                     </button>
                   </div>
 
@@ -978,61 +1021,69 @@
                   <div id="ai-tax-info-panel" class="hidden rounded-lg bg-indigo-50 border border-indigo-200 p-3 text-[11px] text-slate-700 leading-relaxed space-y-1.5">
                     <div class="font-extrabold text-indigo-900">Panduan Singkat Kerangka Taksonomi:</div>
                     <ul class="list-disc pl-4 space-y-1">
-                      <li><b>Tidak dicentang (Otomatis):</b> AI menyesuaikan kedalaman soal secara fleksibel berdasarkan kolom <b>Kesulitan</b> (<i>Mudah</i>, <i>Sedang</i>, atau <i>Sulit/HOTS</i>).</li>
                       <li><b>Taksonomi Bloom (C1–C6):</b> Mengukur proses kognitif, mulai dari mengingat &amp; memahami (LOTS) hingga menganalisis, mengevaluasi, &amp; mencipta (HOTS).</li>
                       <li><b>Taksonomi SOLO:</b> Mengukur kedalaman &amp; keterhubungan pemahaman siswa, dari <i>Prastruktural</i> (diagnostik miskonsepsi), <i>Unistruktural</i>, <i>Multistruktural</i>, <i>Relasional</i>, hingga <i>Extended Abstract</i>.</li>
+                      <li><b>Otomatis:</b> AI menyesuaikan kedalaman soal secara fleksibel mengikuti kolom <b>Kesulitan</b> (<i>Mudah</i>, <i>Sedang</i>, atau <i>Sulit/HOTS</i>).</li>
                     </ul>
-                    <p class="text-[10px] text-slate-500 italic pt-0.5">*Kode atau label level tidak akan ditampilkan pada layar ujian siswa.</p>
+                    <p class="text-[10px] text-slate-500 italic pt-0.5">*Informasi Materi, Kompetensi, Indikator, dan Level Kognitif hanya dapat dilihat oleh guru dan tidak tampil pada halaman ujian siswa.</p>
                   </div>
 
-                  <!-- Body Pilihan Taksonomi (Tersembunyi sampai checkbox dicentang) -->
-                  <div id="ai-tax-body" class="hidden pt-2.5 border-t border-slate-200 space-y-2.5">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                      <div role="tablist" aria-label="Pilih Kerangka Taksonomi" class="flex flex-wrap gap-1.5">
-                        <button type="button" role="tab" aria-selected="true" id="ai-tax-tab-bloom" onclick="switchAiTaxonomyTab('BLOOM')" class="ai-tax-tab-active px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
-                          <span>🧠</span>
-                          <span>Bloom</span>
-                        </button>
-                        <button type="button" role="tab" aria-selected="false" id="ai-tax-tab-solo" onclick="switchAiTaxonomyTab('SOLO')" class="ai-tax-tab-inactive px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
-                          <span>🧩</span>
-                          <span>SOLO</span>
-                        </button>
-                      </div>
-                      <div class="flex items-center gap-1.5 text-[11px]">
-                        <label for="ai-tax-distribusi" class="font-bold text-slate-600">Distribusi:</label>
-                        <select id="ai-tax-distribusi" class="px-2 py-1 border border-slate-300 rounded-lg bg-white font-semibold text-slate-800 focus:ring-2 focus:ring-indigo-600 focus:outline-none">
-                          <option value="merata" selected>Merata</option>
-                          <option value="bertingkat">Bertingkat</option>
-                        </select>
-                      </div>
+                  <!-- Tab Pilihan Taksonomi (Langsung Tampil) -->
+                  <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+                    <div role="tablist" aria-label="Pilih Kerangka Taksonomi" class="flex flex-wrap gap-1.5">
+                      <button type="button" role="tab" aria-selected="true" id="ai-tax-tab-bloom" onclick="switchAiTaxonomyTab('BLOOM')" class="ai-tax-tab-active px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+                        <span>🧠</span>
+                        <span>Taksonomi Bloom</span>
+                      </button>
+                      <button type="button" role="tab" aria-selected="false" id="ai-tax-tab-solo" onclick="switchAiTaxonomyTab('SOLO')" class="ai-tax-tab-inactive px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+                        <span>🧩</span>
+                        <span>Taksonomi SOLO</span>
+                      </button>
+                      <button type="button" role="tab" aria-selected="false" id="ai-tax-tab-auto" onclick="switchAiTaxonomyTab('AUTO')" class="ai-tax-tab-inactive px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+                        <span>⚡</span>
+                        <span>Otomatis</span>
+                      </button>
                     </div>
-
-                    <!-- Panel Taksonomi Bloom (C1–C6) -->
-                    <div id="ai-tax-panel-bloom" role="tabpanel" class="space-y-2">
-                      <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
-                        <span class="font-bold text-slate-500">Preset:</span>
-                        <button type="button" onclick="applyAiTaxonomyPreset('BLOOM', 'lots')" class="px-2 py-0.5 rounded border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold transition cursor-pointer">LOTS (C1–C2)</button>
-                        <button type="button" onclick="applyAiTaxonomyPreset('BLOOM', 'sedang')" class="px-2 py-0.5 rounded border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold transition cursor-pointer">C3–C4</button>
-                        <button type="button" onclick="applyAiTaxonomyPreset('BLOOM', 'hots')" class="px-2 py-0.5 rounded border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold transition cursor-pointer">HOTS (C4–C6)</button>
-                        <button type="button" onclick="applyAiTaxonomyPreset('BLOOM', 'semua')" class="px-2 py-0.5 rounded border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold transition cursor-pointer">Semua</button>
-                      </div>
-                      <div id="ai-tax-bloom-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5"></div>
+                    <div id="ai-tax-distribusi-wrap" class="flex items-center gap-1.5 text-[11px]">
+                      <label for="ai-tax-distribusi" class="font-bold text-slate-600">Distribusi:</label>
+                      <select id="ai-tax-distribusi" class="px-2 py-1 border border-slate-300 rounded-lg bg-white font-semibold text-slate-800 focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+                        <option value="merata" selected>Merata</option>
+                        <option value="bertingkat">Bertingkat</option>
+                      </select>
                     </div>
-
-                    <!-- Panel Taksonomi SOLO -->
-                    <div id="ai-tax-panel-solo" role="tabpanel" class="hidden space-y-2">
-                      <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
-                        <span class="font-bold text-slate-500">Preset:</span>
-                        <button type="button" onclick="applyAiTaxonomyPreset('SOLO', 'permukaan')" class="px-2 py-0.5 rounded border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold transition cursor-pointer">Permukaan</button>
-                        <button type="button" onclick="applyAiTaxonomyPreset('SOLO', 'mendalam')" class="px-2 py-0.5 rounded border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold transition cursor-pointer">Mendalam</button>
-                        <button type="button" onclick="applyAiTaxonomyPreset('SOLO', 'seimbang')" class="px-2 py-0.5 rounded border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold transition cursor-pointer">Seimbang</button>
-                      </div>
-                      <div id="ai-tax-solo-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5"></div>
-                      <p class="text-[10px] text-slate-500 italic">*<b>Prastruktural</b> opsional untuk soal diagnostik miskonsepsi awal.</p>
-                    </div>
-
-                    <div id="ai-tax-summary" class="text-[11px] px-2.5 py-1 rounded-md bg-indigo-50 border border-indigo-200 text-indigo-800 font-bold"></div>
                   </div>
+
+                  <!-- Panel Taksonomi Bloom (C1–C6) -->
+                  <div id="ai-tax-panel-bloom" role="tabpanel" class="space-y-2">
+                    <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+                      <span class="font-bold text-slate-500">Preset Cepat:</span>
+                      <button type="button" onclick="applyAiTaxonomyPreset('BLOOM', 'lots')" class="px-2 py-0.5 rounded border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold transition cursor-pointer">LOTS (C1–C2)</button>
+                      <button type="button" onclick="applyAiTaxonomyPreset('BLOOM', 'sedang')" class="px-2 py-0.5 rounded border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold transition cursor-pointer">C3–C4</button>
+                      <button type="button" onclick="applyAiTaxonomyPreset('BLOOM', 'hots')" class="px-2 py-0.5 rounded border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold transition cursor-pointer">HOTS (C4–C6)</button>
+                      <button type="button" onclick="applyAiTaxonomyPreset('BLOOM', 'semua')" class="px-2 py-0.5 rounded border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold transition cursor-pointer">Semua</button>
+                    </div>
+                    <div id="ai-tax-bloom-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+                  </div>
+
+                  <!-- Panel Taksonomi SOLO -->
+                  <div id="ai-tax-panel-solo" role="tabpanel" class="hidden space-y-2">
+                    <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+                      <span class="font-bold text-slate-500">Preset Cepat:</span>
+                      <button type="button" onclick="applyAiTaxonomyPreset('SOLO', 'permukaan')" class="px-2 py-0.5 rounded border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold transition cursor-pointer">Permukaan</button>
+                      <button type="button" onclick="applyAiTaxonomyPreset('SOLO', 'mendalam')" class="px-2 py-0.5 rounded border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold transition cursor-pointer">Mendalam</button>
+                      <button type="button" onclick="applyAiTaxonomyPreset('SOLO', 'seimbang')" class="px-2 py-0.5 rounded border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold transition cursor-pointer">Seimbang</button>
+                      <button type="button" onclick="applyAiTaxonomyPreset('SOLO', 'semua')" class="px-2 py-0.5 rounded border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold transition cursor-pointer">Semua</button>
+                    </div>
+                    <div id="ai-tax-solo-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+                    <p class="text-[10px] text-slate-500 italic">*<b>Prastruktural</b> opsional untuk soal diagnostik miskonsepsi awal.</p>
+                  </div>
+
+                  <!-- Panel Otomatis -->
+                  <div id="ai-tax-panel-auto" role="tabpanel" class="hidden rounded-lg bg-slate-50 border border-slate-200 p-3 text-xs text-slate-600 leading-relaxed">
+                    Mode <b>Otomatis</b> aktif: AI akan menyesuaikan tingkat kognitif secara dinamis mengikuti kolom <b>Kesulitan</b> yang dipilih, sambil tetap menghasilkan informasi <b>Materi, Kompetensi, Indikator, dan Level Kognitif</b> per butir soal khusus guru.
+                  </div>
+
+                  <div id="ai-tax-summary" class="text-[11px] px-2.5 py-1.5 rounded-md bg-indigo-50 border border-indigo-200 text-indigo-800 font-bold"></div>
                 </div>
 
                 <div>
@@ -1160,6 +1211,35 @@
                   <p class="text-[11px] text-slate-500 mt-1">1 huruf (PG), pisah koma (MCMA), urutan B/S (Benar/Salah), atau format pasangan <b>1-B,2-A,3-D,4-C</b> (Menjodohkan). Untuk <b>Menjodohkan</b>, isi Opsi A–D dengan format <b>Pernyataan Kiri || Pasangan Kanan</b>.</p>
                 </div>
 
+                <!-- Informasi Soal / Kisi-Kisi Khusus Guru (Opsional di Input Manual) -->
+                <div class="rounded-xl border border-indigo-200 bg-indigo-50/40 p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div class="text-xs font-extrabold uppercase text-indigo-900">Informasi Soal / Kisi-Kisi (Khusus Guru)</div>
+                      <p class="text-[11px] text-slate-500">Hanya dapat dilihat oleh guru pada Pop-up Info Soal, Preview Guru, dan Analisis &amp; Pemetaan.</p>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full bg-indigo-700 text-white text-[10px] font-bold">Tidak Tampil di Siswa</span>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Materi</label>
+                      <input type="text" id="in-kisi-materi" placeholder="Contoh: Persamaan Linear Dua Variabel" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white text-xs sm:text-sm focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Level Kognitif</label>
+                      <input type="text" id="in-kisi-level" placeholder="Contoh: C4 - Menganalisis atau Relasional (SOLO)" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white text-xs sm:text-sm focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Kompetensi</label>
+                      <textarea id="in-kisi-kompetensi" rows="2" placeholder="Contoh: Memecahkan masalah kontekstual menggunakan model matematika" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white text-xs sm:text-sm focus:ring-2 focus:ring-indigo-600 focus:outline-none"></textarea>
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Indikator Soal</label>
+                      <textarea id="in-kisi-indikator" rows="2" placeholder="Contoh: Disajikan stimulus harga barang, siswa dapat menentukan nilai variabel yang tepat" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white text-xs sm:text-sm focus:ring-2 focus:ring-indigo-600 focus:outline-none"></textarea>
+                    </div>
+                  </div>
+                </div>
+
                 <div id="soal-msg" class="hidden text-xs font-bold p-3 rounded-lg"></div>
                 <div class="flex flex-wrap gap-2">
                   <button type="submit" id="btn-save-soal" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-6 py-2.5 rounded-lg transition shadow-sm cursor-pointer">Simpan Soal ke Database</button>
@@ -1220,6 +1300,35 @@
         <span class="text-[11px] text-amber-700 italic">*Kunci ini tidak akan terlihat oleh siswa saat ujian.</span>
       </div>
 
+      <!-- Panel Informasi Butir Soal Khusus Guru di Modal Preview -->
+      <div id="pv-kisi-box" class="bg-indigo-50/40 border border-indigo-200 rounded-xl p-4 space-y-2.5 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-indigo-900 uppercase tracking-wide">Informasi Butir Soal</span>
+            <span class="px-2 py-0.5 rounded-full bg-indigo-700 text-white text-[10px] font-bold">Khusus Guru</span>
+          </div>
+          <span class="text-[11px] text-slate-500 italic">*Tidak ditampilkan pada layar ujian siswa</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div class="guru-kisi-card rounded-lg p-2.5">
+            <div class="text-[10px] font-bold uppercase text-slate-500">Materi</div>
+            <div id="pv-kisi-materi" class="font-semibold text-slate-800 mt-0.5 leading-snug">-</div>
+          </div>
+          <div class="guru-kisi-card rounded-lg p-2.5">
+            <div class="text-[10px] font-bold uppercase text-slate-500">Kompetensi</div>
+            <div id="pv-kisi-kompetensi" class="font-semibold text-slate-800 mt-0.5 leading-snug">-</div>
+          </div>
+          <div class="guru-kisi-card rounded-lg p-2.5">
+            <div class="text-[10px] font-bold uppercase text-slate-500">Indikator</div>
+            <div id="pv-kisi-indikator" class="font-semibold text-slate-800 mt-0.5 leading-snug">-</div>
+          </div>
+          <div class="guru-kisi-card rounded-lg p-2.5">
+            <div class="text-[10px] font-bold uppercase text-slate-500">Level Kognitif</div>
+            <div id="pv-kisi-level" class="font-extrabold text-indigo-800 mt-0.5 leading-snug">-</div>
+          </div>
+        </div>
+      </div>
+
       <div id="pv-nav-bar" class="hidden space-y-3 bg-white border border-slate-200 rounded-xl px-4 py-3">
         <div class="flex items-center justify-between gap-2">
           <button type="button" id="pv-btn-prev" onclick="prevPreview()" class="px-4 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold disabled:opacity-40 cursor-pointer">&larr; Sebelumnya</button>
@@ -1233,6 +1342,75 @@
         <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
           <button type="button" id="pv-btn-skip" onclick="closePreviewModal()" class="hidden px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold cursor-pointer">Skip / Lewati</button>
           <button type="button" id="pv-btn-bank" onclick="closePreviewModal(); switchSoalSubTab('daftar');" class="hidden px-4 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer">Buka Daftar Bank Soal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL POP-UP INFORMASI SOAL / KISI-KISI (KHUSUS GURU) -->
+  <div id="kisi-modal" onclick="if (event.target === this) closeKisiModal();" class="hidden fixed inset-0 bg-black/60 z-[56] flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div class="px-5 py-4 border-b border-slate-200 bg-indigo-50/40 flex flex-wrap items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="text-base font-extrabold text-indigo-900">Informasi Butir Soal</h3>
+            <span class="px-2.5 py-0.5 rounded-full bg-indigo-700 text-white text-[10px] font-bold">Hanya Dilihat Guru</span>
+          </div>
+          <p id="km-meta" class="text-[11px] font-semibold text-slate-600 mt-0.5">-</p>
+        </div>
+        <button type="button" onclick="closeKisiModal()" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition shrink-0 cursor-pointer">Tutup</button>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-4 max-h-[75vh] overflow-y-auto text-xs sm:text-sm">
+        <!-- Ringkasan Statistik Analisis (Muncul jika ada data pengerjaan siswa) -->
+        <div id="km-stat-wrap" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-[10px] font-bold uppercase text-slate-500">Performa Butir Soal pada Analisis</div>
+            <div id="km-stat-text" class="text-xs sm:text-sm font-extrabold text-slate-800 mt-0.5">-</div>
+          </div>
+          <span id="km-stat-badge" class="px-3 py-1 rounded-full text-xs font-extrabold">0% Salah</span>
+        </div>
+
+        <!-- 4 Kartu Utama Informasi Kisi-Kisi -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="guru-kisi-card rounded-xl p-3.5 space-y-1">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-800">📘 Materi</div>
+            <div id="km-materi" class="font-semibold text-slate-800 leading-relaxed whitespace-pre-line">-</div>
+          </div>
+          <div class="guru-kisi-card rounded-xl p-3.5 space-y-1">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-800">🧠 Level Kognitif</div>
+            <div id="km-level" class="font-extrabold text-indigo-900 leading-relaxed whitespace-pre-line">-</div>
+          </div>
+          <div class="guru-kisi-card rounded-xl p-3.5 space-y-1 sm:col-span-2">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-800">🎯 Kompetensi</div>
+            <div id="km-kompetensi" class="font-semibold text-slate-800 leading-relaxed whitespace-pre-line">-</div>
+          </div>
+          <div class="guru-kisi-card rounded-xl p-3.5 space-y-1 sm:col-span-2">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-800">📌 Indikator Soal</div>
+            <div id="km-indikator" class="font-semibold text-slate-800 leading-relaxed whitespace-pre-line">-</div>
+          </div>
+        </div>
+
+        <div id="km-empty-note" class="hidden rounded-lg bg-amber-50 border border-amber-200 p-3 text-[11px] font-semibold text-amber-900">
+          Butir soal ini belum memiliki data kisi-kisi lengkap. Klik <b>Edit Soal &amp; Info</b> di bawah untuk melengkapi Materi, Kompetensi, Indikator, dan Level Kognitif.
+        </div>
+
+        <!-- Cuplikan Pertanyaan & Kunci -->
+        <div class="rounded-xl border border-slate-200 p-3.5 space-y-2 bg-slate-50/70">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Cuplikan Pertanyaan</span>
+            <span class="text-[11px] font-bold text-blue-700">Kunci: <span id="km-kunci">-</span></span>
+          </div>
+          <div id="km-cuplikan" class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">-</div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+        <button type="button" onclick="copyActiveKisiText(this)" class="px-3.5 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition cursor-pointer">Salin Info Soal</button>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="km-btn-preview" onclick="previewSoalFromKisi()" class="px-3.5 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold transition cursor-pointer">Preview Siswa</button>
+          <button type="button" id="km-btn-edit" onclick="editSoalFromKisi()" class="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition cursor-pointer">Edit Soal &amp; Info</button>
+          <button type="button" onclick="closeKisiModal()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition cursor-pointer">Tutup</button>
         </div>
       </div>
     </div>
@@ -1537,6 +1715,9 @@
     var allQuestions = [];
     var activeQuestions = [];
     var bankSoalCache = [];
+    var bankSoalHeaders = [];
+    var activeKisiSoalId = '';
+    var activeKisiObj = null;
     var logCache = [];
     var nilaiCache = [];
     var nilaiHeaders = [];
@@ -2009,6 +2190,7 @@
         ['app-confirm-modal', function() { closeAppConfirm(false); }],
         ['cert-settings-modal', closeCertSettingsModal],
         ['cert-modal', closeCertModal],
+        ['kisi-modal', closeKisiModal],
         ['explore-gambar-modal', closeExploreGambarModal],
         ['preview-modal', closePreviewModal],
         ['nav-modal', function() { toggleNavModal(false); }]
@@ -4594,12 +4776,14 @@
     }
 
     function applyBankSoalRows(allRows) {
+      bankSoalHeaders = (allRows && allRows.length > 0 && Array.isArray(allRows[0])) ? allRows[0] : [];
       bankSoalCache = (allRows || []).slice(1);
+      var col = getBankSoalColMap();
       var klsSet = {};
       var mapelSet = {};
       bankSoalCache.forEach(function(r) {
-        if (r[1]) klsSet[String(r[1]).trim()] = true;
-        if (r[2]) mapelSet[String(r[2]).trim()] = true;
+        if (r[col.kelas]) klsSet[String(r[col.kelas]).trim()] = true;
+        if (r[col.mapel]) mapelSet[String(r[col.mapel]).trim()] = true;
       });
       var sel = document.getElementById('filter-soal-kelas');
       if (sel) {
@@ -4618,6 +4802,219 @@
         selM.value = curM;
       }
       renderBankSoalTable();
+      // Perbarui filter & tampilan analisis karena metadata kisi-kisi soal mungkin baru dimuat
+      if (analisisCache.length > 0) {
+        populateAnalisisFilters();
+        renderAnalisis();
+      }
+    }
+
+    // ==================== PARSER & POP-UP INFORMASI SOAL (KHUSUS GURU) ====================
+    function getBankSoalColMap() {
+      return {
+        id: findHeaderIdx(bankSoalHeaders, ['id soal', 'id'], 0),
+        kelas: findHeaderIdx(bankSoalHeaders, ['tingkat kelas', 'kelas'], 1),
+        mapel: findHeaderIdx(bankSoalHeaders, ['mata pelajaran', 'mapel'], 2),
+        pertanyaan: findHeaderIdx(bankSoalHeaders, ['pertanyaan soal', 'pertanyaan', 'soal'], 3),
+        gambar: findHeaderIdx(bankSoalHeaders, ['link gambar', 'gambar'], 4),
+        opsiA: findHeaderIdx(bankSoalHeaders, ['pilihan a', 'opsi a', 'a'], 5),
+        opsiB: findHeaderIdx(bankSoalHeaders, ['pilihan b', 'opsi b', 'b'], 6),
+        opsiC: findHeaderIdx(bankSoalHeaders, ['pilihan c', 'opsi c', 'c'], 7),
+        opsiD: findHeaderIdx(bankSoalHeaders, ['pilihan d', 'opsi d', 'd'], 8),
+        kunci: findHeaderIdx(bankSoalHeaders, ['kunci jawaban', 'kunci'], 9),
+        kisi: findHeaderIdx(bankSoalHeaders, ['kisi-kisi', 'kisi kisi', 'kisi'], 10)
+      };
+    }
+
+    function parseKisiInfo(rawKisi) {
+      var res = { materi: '', kompetensi: '', indikator: '', level: '', hasData: false, raw: '' };
+      if (rawKisi === undefined || rawKisi === null) return res;
+
+      if (typeof rawKisi === 'object' && !Array.isArray(rawKisi)) {
+        res.materi = String(rawKisi.materi || '').trim();
+        res.kompetensi = String(rawKisi.kompetensi || '').trim();
+        res.indikator = String(rawKisi.indikator || '').trim();
+        res.level = String(rawKisi.level || rawKisi.levelKognitif || rawKisi.level_kognitif || '').trim();
+        res.hasData = !!(res.materi || res.kompetensi || res.indikator || res.level);
+        return res;
+      }
+
+      var str = String(rawKisi || '').trim();
+      res.raw = str;
+      if (!str) return res;
+
+      if (str.charAt(0) === '{') {
+        try {
+          var obj = JSON.parse(str);
+          if (obj && typeof obj === 'object') return parseKisiInfo(obj);
+        } catch (e) {}
+      }
+
+      var lines = str.split(/\r?\n/);
+      var currentKey = '';
+      lines.forEach(function(line) {
+        var clean = line.replace(/^\s*(?:\d+[\.\)]\s*|[-•*]\s*)/, '').trim();
+        if (!clean) return;
+        var m = clean.match(/^(materi(?:\s+pokok)?|kompetensi(?:\s+dasar)?|indikator(?:\s+soal)?|level(?:\s+kognitif|\s+taksonomi)?)\s*[:=]\s*(.*)$/i);
+        if (m) {
+          var label = m[1].toLowerCase();
+          var val = m[2].trim();
+          if (label.indexOf('materi') === 0) currentKey = 'materi';
+          else if (label.indexOf('kompetensi') === 0) currentKey = 'kompetensi';
+          else if (label.indexOf('indikator') === 0) currentKey = 'indikator';
+          else currentKey = 'level';
+          res[currentKey] = res[currentKey] ? (res[currentKey] + '\n' + val) : val;
+        } else if (currentKey) {
+          res[currentKey] = res[currentKey] ? (res[currentKey] + ' ' + clean) : clean;
+        }
+      });
+
+      res.hasData = !!(res.materi || res.kompetensi || res.indikator || res.level);
+      if (!res.hasData && str) {
+        res.indikator = str;
+        res.hasData = true;
+      }
+      return res;
+    }
+
+    function getSoalObjFromRow(r) {
+      if (!r) return null;
+      var col = getBankSoalColMap();
+      var opsiList = [
+        { k: 'A', t: r[col.opsiA] || '' },
+        { k: 'B', t: r[col.opsiB] || '' },
+        { k: 'C', t: r[col.opsiC] || '' },
+        { k: 'D', t: r[col.opsiD] || '' }
+      ].filter(function(o) { return String(o.t || '').trim() !== ''; });
+      var kunci = String(r[col.kunci] || '').trim().toUpperCase().replace(/\s+/g, '');
+      return {
+        id: String(r[col.id] || '').trim(),
+        kelas: String(r[col.kelas] || '').trim(),
+        mapel: String(r[col.mapel] || 'Umum').trim(),
+        pertanyaan: String(r[col.pertanyaan] || ''),
+        gambar: String(r[col.gambar] || ''),
+        opsiA: String(r[col.opsiA] || ''),
+        opsiB: String(r[col.opsiB] || ''),
+        opsiC: String(r[col.opsiC] || ''),
+        opsiD: String(r[col.opsiD] || ''),
+        kunci: kunci,
+        tipe: detectQuestionType(kunci, opsiList),
+        kisi: parseKisiInfo(r[col.kisi])
+      };
+    }
+
+    function getSoalMetaById(id, fallbackMapel) {
+      var target = String(id || '').trim();
+      var col = getBankSoalColMap();
+      var foundRow = bankSoalCache.find(function(r) {
+        return String(r[col.id] || '').trim() === target;
+      });
+      if (!foundRow && fallbackMapel) {
+        var normM = String(fallbackMapel).trim().toLowerCase();
+        foundRow = bankSoalCache.find(function(r) {
+          return String(r[col.id] || '').trim() === target && String(r[col.mapel] || '').trim().toLowerCase() === normM;
+        });
+      }
+      return foundRow ? getSoalObjFromRow(foundRow) : null;
+    }
+
+    function cleanQuestionSnippet(rawPertanyaan, maxLen) {
+      var raw = String(rawPertanyaan || '');
+      var cleaned = raw
+        .replace(/\[BACAAN\][\s\S]*?\[\/BACAAN\]/gi, '')
+        .replace(/<svg[\s\S]*?<\/svg>/gi, '[Diagram SVG] ')
+        .replace(/\[\\?\/?(?:BACAAN|SVG)\]/gi, '')
+        .trim();
+      if (!cleaned) {
+        cleaned = raw
+          .replace(/<svg[\s\S]*?<\/svg>/gi, '[Diagram SVG] ')
+          .replace(/\[\\?\/?(?:BACAAN|SVG)\]/gi, '')
+          .trim();
+      }
+      return maxLen && cleaned.length > maxLen ? (cleaned.substring(0, maxLen) + '...') : cleaned;
+    }
+
+    function openKisiModalById(id, statInfo) {
+      if (!currentUser || currentUser.role !== 'guru') return;
+      var soal = getSoalMetaById(id);
+      if (!soal) {
+        showAppToast('Data butir soal #' + id + ' tidak ditemukan di Bank Soal.', 'warning');
+        return;
+      }
+
+      activeKisiSoalId = soal.id;
+      activeKisiObj = soal;
+
+      document.getElementById('km-meta').textContent =
+        'Soal #' + soal.id + ' • Kelas ' + (soal.kelas || '-') + ' • ' + soal.mapel + ' • ' + labelTipeSoal(soal.tipe);
+      document.getElementById('km-materi').textContent = soal.kisi.materi || 'Belum diisi';
+      document.getElementById('km-kompetensi').textContent = soal.kisi.kompetensi || 'Belum diisi';
+      document.getElementById('km-indikator').textContent = soal.kisi.indikator || 'Belum diisi';
+      document.getElementById('km-level').textContent = soal.kisi.level || 'Belum diisi';
+      document.getElementById('km-kunci').textContent = soal.kunci || '-';
+      document.getElementById('km-cuplikan').textContent = cleanQuestionSnippet(soal.pertanyaan, 260) || '-';
+
+      var emptyNote = document.getElementById('km-empty-note');
+      if (emptyNote) emptyNote.classList.toggle('hidden', soal.kisi.hasData);
+
+      var statWrap = document.getElementById('km-stat-wrap');
+      if (statWrap) {
+        if (statInfo && statInfo.t > 0) {
+          document.getElementById('km-stat-text').textContent =
+            'Dijawab ' + statInfo.t + ' kali • Benar: ' + statInfo.b + ' • Salah: ' + statInfo.s;
+          var badge = document.getElementById('km-stat-badge');
+          var cls = statInfo.pctSalah >= 60
+            ? 'bg-red-100 text-red-800 border border-red-200'
+            : (statInfo.pctSalah >= 35
+              ? 'bg-amber-100 text-amber-800 border border-amber-200'
+              : 'bg-emerald-100 text-emerald-800 border border-emerald-200');
+          badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold ' + cls;
+          badge.textContent = statInfo.pctSalah + '% Salah';
+          statWrap.classList.remove('hidden');
+        } else {
+          statWrap.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('kisi-modal').classList.remove('hidden');
+    }
+
+    function openKisiModalFromAnalisis(id, b, s, t, pctSalah) {
+      openKisiModalById(id, { b: Number(b) || 0, s: Number(s) || 0, t: Number(t) || 0, pctSalah: Number(pctSalah) || 0 });
+    }
+
+    function closeKisiModal() {
+      var modal = document.getElementById('kisi-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function editSoalFromKisi() {
+      var id = activeKisiSoalId;
+      closeKisiModal();
+      if (!id) return;
+      switchGuruTab('soal');
+      mulaiEditSoal(id);
+    }
+
+    function previewSoalFromKisi() {
+      var id = activeKisiSoalId;
+      closeKisiModal();
+      if (!id) return;
+      previewFromBank(id);
+    }
+
+    function copyActiveKisiText(btnEl) {
+      if (!activeKisiObj) return;
+      var s = activeKisiObj;
+      var text = [
+        'INFORMASI BUTIR SOAL #' + s.id + ' (' + s.mapel + ' - Kelas ' + (s.kelas || '-') + ')',
+        'Materi: ' + (s.kisi.materi || '-'),
+        'Kompetensi: ' + (s.kisi.kompetensi || '-'),
+        'Indikator: ' + (s.kisi.indikator || '-'),
+        'Level Kognitif: ' + (s.kisi.level || '-'),
+        'Kunci Jawaban: ' + (s.kunci || '-')
+      ].join('\n');
+      copyTextFallback(text, btnEl, 'Salin Info Soal');
     }
 
     function refreshGuruDataLegacy() {
@@ -4639,14 +5036,22 @@
         applyAnalisisRows(res.data || []);
       }, function() {});
 
-      runGet('soal', function(res) {
-        applyBankSoalRows(res.data || []);
-      }, function(err) { showAppToast('Gagal memuat bank soal: ' + err, 'error'); });
+      runPost({ action: 'soal', role: 'guru' }, function(res) {
+        if (res && res.status === 'success' && Array.isArray(res.data)) {
+          applyBankSoalRows(res.data);
+        } else {
+          runGet('soal', function(r2) { applyBankSoalRows(r2.data || []); }, function(err) { showAppToast('Gagal memuat bank soal: ' + err, 'error'); });
+        }
+      }, function() {
+        runGet('soal', function(res) {
+          applyBankSoalRows(res.data || []);
+        }, function(err) { showAppToast('Gagal memuat bank soal: ' + err, 'error'); });
+      });
     }
 
-    // Muat data guru dari 1 endpoint 'guruData' (Code.gs terbaru), otomatis fallback jika backend lama
+    // Muat data guru dari endpoint 'guruData' via POST (didukung Code.gs terbaru), fallback ke GET/legacy
     function refreshGuruData() {
-      runGet('guruData', function(res) {
+      runPost({ action: 'guruData' }, function(res) {
         if (res && res.status === 'success' && Array.isArray(res.soal)) {
           logCache = (res.log || []).slice(1).reverse();
           logPage = 1;
@@ -4658,10 +5063,29 @@
           nilaiPage = 1;
           renderNilaiTable();
 
-          applyAnalisisRows(res.analisis || []);
           applyBankSoalRows(res.soal || []);
+          applyAnalisisRows(res.analisis || []);
         } else {
-          refreshGuruDataLegacy();
+          runGet('guruData', function(r2) {
+            if (r2 && r2.status === 'success' && Array.isArray(r2.soal)) {
+              logCache = (r2.log || []).slice(1).reverse();
+              logPage = 1;
+              renderLogTable();
+
+              var nData2 = r2.nilai || [];
+              nilaiHeaders = nData2[0] || [];
+              nilaiCache = nData2.slice(1).reverse();
+              nilaiPage = 1;
+              renderNilaiTable();
+
+              applyBankSoalRows(r2.soal || []);
+              applyAnalisisRows(r2.analisis || []);
+            } else {
+              refreshGuruDataLegacy();
+            }
+          }, function() {
+            refreshGuruDataLegacy();
+          });
         }
       }, function() {
         refreshGuruDataLegacy();
@@ -4669,11 +5093,14 @@
     }
 
     function populateAnalisisFilters() {
-      var klsSet = {}, mapelSet = {}, siswaMap = {};
+      var klsSet = {}, mapelSet = {}, levelSet = {}, siswaMap = {};
       analisisCache.forEach(function(d) {
         if (d.kelas) klsSet[d.kelas] = true;
         if (d.mapel) mapelSet[d.mapel] = true;
         if (d.nisn) siswaMap[d.nisn] = d.nama + ' (' + d.kelas + ')';
+        var meta = getSoalMetaById(d.idSoal, d.mapel);
+        var lv = meta && meta.kisi && meta.kisi.level ? meta.kisi.level : '';
+        if (lv) levelSet[lv] = true;
       });
 
       var selK = document.getElementById('an-kelas');
@@ -4689,6 +5116,15 @@
         return '<option value="' + escapeHtml(m) + '">' + escapeHtml(m) + '</option>';
       }).join('');
       selM.value = curM;
+
+      var selL = document.getElementById('an-level');
+      if (selL) {
+        var curL = selL.value;
+        selL.innerHTML = '<option value="">Semua Level</option>' + Object.keys(levelSet).sort().map(function(l) {
+          return '<option value="' + escapeHtml(l) + '">' + escapeHtml(l) + '</option>';
+        }).join('');
+        if (curL && levelSet[curL]) selL.value = curL;
+      }
 
       var selS = document.getElementById('an-siswa');
       var curS = selS.value;
@@ -4714,15 +5150,98 @@
       return 'Pilihan Ganda';
     }
 
+    function buildAnalisisKisiCellHtml(kisi) {
+      if (!kisi || !kisi.hasData) {
+        return '<span class="text-[11px] italic text-slate-400">Belum ada info kisi-kisi</span>';
+      }
+      var lines = [];
+      if (kisi.materi) lines.push('<div><span class="font-bold text-slate-600">Materi:</span> ' + escapeHtml(kisi.materi) + '</div>');
+      if (kisi.kompetensi) lines.push('<div><span class="font-bold text-slate-600">Kompetensi:</span> ' + escapeHtml(kisi.kompetensi) + '</div>');
+      if (kisi.indikator) lines.push('<div><span class="font-bold text-slate-600">Indikator:</span> ' + escapeHtml(kisi.indikator) + '</div>');
+      return '<div class="space-y-0.5 text-[11px] leading-snug max-w-xs">' + lines.join('') + '</div>';
+    }
+
+    function renderAnalisisKisiPanels(enrichedData) {
+      var lvEl = document.getElementById('an-level-map');
+      var matEl = document.getElementById('an-materi-map');
+      if (!lvEl || !matEl) return;
+
+      var levelMap = {};
+      var materiMap = {};
+      enrichedData.forEach(function(d) {
+        var lv = (d.kisi && d.kisi.level) ? d.kisi.level : 'Belum diklasifikasi';
+        if (!levelMap[lv]) levelMap[lv] = { name: lv, b: 0, s: 0, t: 0 };
+        levelMap[lv].t++;
+        if (d.benar) levelMap[lv].b++; else levelMap[lv].s++;
+
+        var mat = (d.kisi && d.kisi.materi) ? d.kisi.materi : '';
+        var komp = (d.kisi && d.kisi.kompetensi) ? d.kisi.kompetensi : '';
+        if (mat || komp) {
+          var mKey = (mat || d.mapel) + '||' + komp;
+          if (!materiMap[mKey]) materiMap[mKey] = { materi: mat || d.mapel, kompetensi: komp, b: 0, s: 0, t: 0 };
+          materiMap[mKey].t++;
+          if (d.benar) materiMap[mKey].b++; else materiMap[mKey].s++;
+        }
+      });
+
+      var lvArr = Object.keys(levelMap).map(function(k) {
+        var o = levelMap[k];
+        o.pctBenar = o.t ? Math.round((o.b / o.t) * 100) : 0;
+        return o;
+      }).sort(function(a, b) { return a.pctBenar - b.pctBenar; });
+
+      lvEl.innerHTML = lvArr.length ? lvArr.map(function(item) {
+        var barCls = item.pctBenar >= 75 ? 'bg-emerald-600' : (item.pctBenar >= 50 ? 'bg-amber-500' : 'bg-red-600');
+        var txtCls = item.pctBenar >= 75 ? 'text-emerald-700' : (item.pctBenar >= 50 ? 'text-amber-700' : 'text-red-600');
+        return '<div class="space-y-1">' +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<span class="font-bold text-slate-700 break-words">' + escapeHtml(item.name) + '</span>' +
+            '<span class="font-extrabold shrink-0 ' + txtCls + '">' + item.pctBenar + '% benar <span class="text-slate-400 font-semibold">(' + item.b + '/' + item.t + ')</span></span>' +
+          '</div>' +
+          '<div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full rounded-full ' + barCls + '" style="width:' + item.pctBenar + '%"></div></div>' +
+        '</div>';
+      }).join('') : '<p class="text-slate-500 italic">Belum ada data jawaban untuk dipetakan berdasarkan level kognitif.</p>';
+
+      var matArr = Object.keys(materiMap).map(function(k) {
+        var o = materiMap[k];
+        o.pctSalah = o.t ? Math.round((o.s / o.t) * 100) : 0;
+        return o;
+      }).sort(function(a, b) {
+        if (b.pctSalah !== a.pctSalah) return b.pctSalah - a.pctSalah;
+        return b.s - a.s;
+      }).slice(0, 6);
+
+      matEl.innerHTML = matArr.length ? matArr.map(function(item) {
+        var badgeCls = item.pctSalah >= 60 ? 'bg-red-100 text-red-800' : (item.pctSalah >= 35 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800');
+        return '<div class="guru-kisi-card rounded-lg p-2.5 flex items-start justify-between gap-3">' +
+          '<div class="min-w-0 flex-1">' +
+            '<div class="font-extrabold text-slate-800 leading-snug">' + escapeHtml(item.materi) + '</div>' +
+            (item.kompetensi ? '<div class="text-[11px] text-slate-500 leading-snug mt-0.5">' + escapeHtml(item.kompetensi) + '</div>' : '') +
+          '</div>' +
+          '<span class="px-2 py-0.5 rounded font-extrabold text-[11px] shrink-0 ' + badgeCls + '">' + item.pctSalah + '% salah</span>' +
+        '</div>';
+      }).join('') : '<p class="text-slate-500 italic">Belum ada informasi materi &amp; kompetensi pada soal yang dianalisis. Buat soal dengan AI atau lengkapi kisi-kisi pada menu Edit Soal.</p>';
+    }
+
     function renderAnalisis() {
       var mode = document.getElementById('an-mode').value;
       var fKls = document.getElementById('an-kelas').value;
       var fMapel = document.getElementById('an-mapel').value;
+      var fLevelEl = document.getElementById('an-level');
+      var fLevel = fLevelEl ? fLevelEl.value : '';
       var fSiswa = document.getElementById('an-siswa').value;
 
-      var data = analisisCache.filter(function(d) {
+      var enriched = analisisCache.map(function(d) {
+        var meta = getSoalMetaById(d.idSoal, d.mapel);
+        return Object.assign({}, d, {
+          kisi: meta ? meta.kisi : { materi: '', kompetensi: '', indikator: '', level: '', hasData: false }
+        });
+      });
+
+      var data = enriched.filter(function(d) {
         if (fKls && d.kelas !== fKls) return false;
         if (fMapel && d.mapel !== fMapel) return false;
+        if (fLevel && (!d.kisi || d.kisi.level !== fLevel)) return false;
         if (mode === 'individu' && fSiswa && d.nisn !== fSiswa) return false;
         return true;
       });
@@ -4757,7 +5276,7 @@
       data.forEach(function(d) {
         var key = (d.idSoal || '-') + '||' + d.mapel;
         if (!soalMap[key]) {
-          soalMap[key] = { idSoal: d.idSoal, mapel: d.mapel, tipe: d.tipe, cuplikan: d.cuplikan, b: 0, s: 0, t: 0 };
+          soalMap[key] = { idSoal: d.idSoal, mapel: d.mapel, tipe: d.tipe, cuplikan: d.cuplikan, kisi: d.kisi, b: 0, s: 0, t: 0 };
         }
         soalMap[key].t++;
         if (d.benar) soalMap[key].b++; else soalMap[key].s++;
@@ -4780,6 +5299,8 @@
       document.getElementById('an-kpi-benar').textContent = pctBenar + '%';
       document.getElementById('an-kpi-tipe').textContent = weakestTipe;
       document.getElementById('an-kpi-soal').textContent = hardestSoal;
+
+      renderAnalisisKisiPanels(data);
 
       if (typeof Chart !== 'undefined') {
         try {
@@ -4837,10 +5358,10 @@
       var thead = document.getElementById('thead-analisis');
       var tbody = document.getElementById('tbody-analisis');
       if (mode === 'individu') {
-        document.getElementById('an-table-title').textContent = 'Rincian Jawaban & Kelemahan Siswa';
+        document.getElementById('an-table-title').textContent = 'Rincian Jawaban, Kisi-Kisi & Kelemahan Siswa';
         thead.innerHTML = '<tr class="bg-slate-100 border-b border-slate-200 text-slate-600 text-[11px] uppercase tracking-wider font-bold">' +
-          '<th class="px-4 py-3">ID Soal</th><th class="px-4 py-3">Mapel</th><th class="px-4 py-3">Tipe</th>' +
-          '<th class="px-4 py-3">Cuplikan Soal</th><th class="px-4 py-3">Jawaban</th><th class="px-4 py-3">Kunci</th><th class="px-4 py-3">Status</th><th class="px-4 py-3 text-center">Aksi</th></tr>';
+          '<th class="px-4 py-3">ID Soal</th><th class="px-4 py-3">Mapel &amp; Tipe</th><th class="px-4 py-3">Level Kognitif</th>' +
+          '<th class="px-4 py-3">Info Soal (Materi, Kompetensi, Indikator)</th><th class="px-4 py-3">Jawaban / Kunci</th><th class="px-4 py-3">Status</th><th class="px-4 py-3 text-center">Aksi</th></tr>';
         var totalPagesI = Math.max(1, Math.ceil(data.length / ROWS_PER_PAGE));
         if (anPage > totalPagesI) anPage = totalPagesI;
         if (anPage < 1) anPage = 1;
@@ -4849,40 +5370,52 @@
           var badge = d.benar
             ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[11px]">Benar</span>'
             : '<span class="px-2 py-0.5 rounded bg-red-100 text-red-700 font-bold text-[11px]">Salah</span>';
+          var lvBadge = (d.kisi && d.kisi.level)
+            ? '<span class="inline-block px-2 py-0.5 rounded bg-indigo-50 border border-indigo-200 text-indigo-800 font-bold text-[11px]">' + escapeHtml(d.kisi.level) + '</span>'
+            : '<span class="text-[11px] text-slate-400">-</span>';
           var safeId = escapeHtml(String(d.idSoal).replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
-          return '<tr class="hover:bg-slate-50/70 transition">' +
-            '<td class="px-4 py-3 font-bold">#' + escapeHtml(d.idSoal) + '</td>' +
-            '<td class="px-4 py-3">' + escapeHtml(d.mapel) + '</td>' +
-            '<td class="px-4 py-3 text-xs">' + escapeHtml(labelTipeSoal(d.tipe)) + '</td>' +
-            '<td class="px-4 py-3 text-xs">' + escapeHtml(d.cuplikan) + '</td>' +
-            '<td class="px-4 py-3 font-semibold">' + escapeHtml(d.jawaban) + '</td>' +
-            '<td class="px-4 py-3 font-bold text-blue-700">' + escapeHtml(d.kunci) + '</td>' +
+          var sKey = (d.idSoal || '-') + '||' + d.mapel;
+          var st = soalMap[sKey] || { b: d.benar ? 1 : 0, s: d.benar ? 0 : 1, t: 1, pctSalah: d.benar ? 0 : 100 };
+          return '<tr class="hover:bg-slate-50/70 transition align-top">' +
+            '<td class="px-4 py-3 font-bold whitespace-nowrap">#' + escapeHtml(d.idSoal) + '</td>' +
+            '<td class="px-4 py-3 text-xs"><div class="font-bold">' + escapeHtml(d.mapel) + '</div><div class="text-[11px] text-slate-500">' + escapeHtml(labelTipeSoal(d.tipe)) + '</div></td>' +
+            '<td class="px-4 py-3">' + lvBadge + '</td>' +
+            '<td class="px-4 py-3">' + buildAnalisisKisiCellHtml(d.kisi) + '<div class="text-[10px] text-slate-400 mt-1 line-clamp-1" title="' + escapeHtml(d.cuplikan) + '">' + escapeHtml(d.cuplikan) + '</div></td>' +
+            '<td class="px-4 py-3 text-xs whitespace-nowrap"><div>Jwb: <b>' + escapeHtml(d.jawaban) + '</b></div><div class="text-blue-700 font-bold">Kunci: ' + escapeHtml(d.kunci) + '</div></td>' +
             '<td class="px-4 py-3">' + badge + '</td>' +
-            '<td class="px-4 py-3 text-center"><button type="button" onclick="previewFromBank(\'' + safeId + '\')" class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded text-xs font-bold cursor-pointer">Preview</button></td></tr>';
-        }).join('') : '<tr><td colspan="8" class="p-6 text-center text-slate-500">Belum ada data analisis untuk filter ini.</td></tr>';
+            '<td class="px-4 py-3 text-center whitespace-nowrap"><div class="flex justify-center gap-1">' +
+              '<button type="button" onclick="openKisiModalFromAnalisis(\'' + safeId + '\',' + st.b + ',' + st.s + ',' + st.t + ',' + st.pctSalah + ')" class="bg-indigo-700 hover:bg-indigo-800 text-white px-2.5 py-1 rounded text-xs font-bold cursor-pointer">Info</button>' +
+              '<button type="button" onclick="previewFromBank(\'' + safeId + '\')" class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded text-xs font-bold cursor-pointer">Preview</button>' +
+            '</div></td></tr>';
+        }).join('') : '<tr><td colspan="7" class="p-6 text-center text-slate-500">Belum ada data analisis untuk filter ini.</td></tr>';
         renderPager('pager-analisis', anPage, data.length, 'changeAnPage');
       } else {
         document.getElementById('an-table-title').textContent = 'Daftar Pemetaan Butir Soal Terlemah (Kelompok)';
         thead.innerHTML = '<tr class="bg-slate-100 border-b border-slate-200 text-slate-600 text-[11px] uppercase tracking-wider font-bold">' +
-          '<th class="px-4 py-3">ID Soal</th><th class="px-4 py-3">Mapel</th><th class="px-4 py-3">Tipe</th>' +
-          '<th class="px-4 py-3">Cuplikan Soal</th><th class="px-4 py-3 text-center">Benar</th><th class="px-4 py-3 text-center">Salah</th><th class="px-4 py-3 text-center">% Salah</th><th class="px-4 py-3 text-center">Aksi</th></tr>';
+          '<th class="px-4 py-3">ID Soal</th><th class="px-4 py-3">Mapel &amp; Tipe</th><th class="px-4 py-3">Level Kognitif</th>' +
+          '<th class="px-4 py-3">Info Soal (Materi, Kompetensi, Indikator)</th><th class="px-4 py-3 text-center">B / S</th><th class="px-4 py-3 text-center">% Salah</th><th class="px-4 py-3 text-center">Aksi</th></tr>';
         var totalPagesG = Math.max(1, Math.ceil(soalArr.length / ROWS_PER_PAGE));
         if (anPage > totalPagesG) anPage = totalPagesG;
         if (anPage < 1) anPage = 1;
         var sliceG = soalArr.slice((anPage - 1) * ROWS_PER_PAGE, anPage * ROWS_PER_PAGE);
         tbody.innerHTML = sliceG.length ? sliceG.map(function(s) {
           var cls = s.pctSalah >= 60 ? 'bg-red-100 text-red-800' : (s.pctSalah >= 35 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800');
+          var lvBadge = (s.kisi && s.kisi.level)
+            ? '<span class="inline-block px-2 py-0.5 rounded bg-indigo-50 border border-indigo-200 text-indigo-800 font-bold text-[11px]">' + escapeHtml(s.kisi.level) + '</span>'
+            : '<span class="text-[11px] text-slate-400">-</span>';
           var safeId = escapeHtml(String(s.idSoal).replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
-          return '<tr class="hover:bg-slate-50/70 transition">' +
-            '<td class="px-4 py-3 font-bold">#' + escapeHtml(s.idSoal) + '</td>' +
-            '<td class="px-4 py-3">' + escapeHtml(s.mapel) + '</td>' +
-            '<td class="px-4 py-3 text-xs">' + escapeHtml(labelTipeSoal(s.tipe)) + '</td>' +
-            '<td class="px-4 py-3 text-xs">' + escapeHtml(s.cuplikan) + '</td>' +
-            '<td class="px-4 py-3 text-center font-bold text-emerald-700">' + s.b + '</td>' +
-            '<td class="px-4 py-3 text-center font-bold text-red-600">' + s.s + '</td>' +
-            '<td class="px-4 py-3 text-center"><span class="px-2 py-0.5 rounded font-bold text-[11px] ' + cls + '">' + s.pctSalah + '%</span></td>' +
-            '<td class="px-4 py-3 text-center"><button type="button" onclick="previewFromBank(\'' + safeId + '\')" class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded text-xs font-bold cursor-pointer">Preview</button></td></tr>';
-        }).join('') : '<tr><td colspan="8" class="p-6 text-center text-slate-500">Belum ada data analisis. Data akan otomatis masuk setelah siswa menyelesaikan ujian.</td></tr>';
+          return '<tr class="hover:bg-slate-50/70 transition align-top">' +
+            '<td class="px-4 py-3 font-bold whitespace-nowrap">#' + escapeHtml(s.idSoal) + '</td>' +
+            '<td class="px-4 py-3 text-xs"><div class="font-bold">' + escapeHtml(s.mapel) + '</div><div class="text-[11px] text-slate-500">' + escapeHtml(labelTipeSoal(s.tipe)) + '</div></td>' +
+            '<td class="px-4 py-3">' + lvBadge + '</td>' +
+            '<td class="px-4 py-3">' + buildAnalisisKisiCellHtml(s.kisi) + '<div class="text-[10px] text-slate-400 mt-1 line-clamp-1" title="' + escapeHtml(s.cuplikan) + '">' + escapeHtml(s.cuplikan) + '</div></td>' +
+            '<td class="px-4 py-3 text-center whitespace-nowrap text-xs"><span class="font-bold text-emerald-700">' + s.b + '</span> / <span class="font-bold text-red-600">' + s.s + '</span></td>' +
+            '<td class="px-4 py-3 text-center whitespace-nowrap"><span class="px-2 py-0.5 rounded font-bold text-[11px] ' + cls + '">' + s.pctSalah + '%</span></td>' +
+            '<td class="px-4 py-3 text-center whitespace-nowrap"><div class="flex justify-center gap-1">' +
+              '<button type="button" onclick="openKisiModalFromAnalisis(\'' + safeId + '\',' + s.b + ',' + s.s + ',' + s.t + ',' + s.pctSalah + ')" class="bg-indigo-700 hover:bg-indigo-800 text-white px-2.5 py-1 rounded text-xs font-bold cursor-pointer">Info</button>' +
+              '<button type="button" onclick="previewFromBank(\'' + safeId + '\')" class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded text-xs font-bold cursor-pointer">Preview</button>' +
+            '</div></td></tr>';
+        }).join('') : '<tr><td colspan="7" class="p-6 text-center text-slate-500">Belum ada data analisis. Data akan otomatis masuk setelah siswa menyelesaikan ujian.</td></tr>';
         renderPager('pager-analisis', anPage, soalArr.length, 'changeAnPage');
       }
     }
@@ -4954,6 +5487,7 @@
 
     // ==================== BANK SOAL, AI GENERATOR & IMPORT ====================
     function renderBankSoalTable() {
+      var col = getBankSoalColMap();
       var qEl = document.getElementById('filter-soal-text');
       var kEl = document.getElementById('filter-soal-kelas');
       var mEl = document.getElementById('filter-soal-mapel');
@@ -4961,9 +5495,12 @@
       var kls = kEl ? kEl.value.trim().toLowerCase() : '';
       var fMapel = mEl ? mEl.value.trim().toLowerCase() : '';
       var filtered = bankSoalCache.filter(function(r) {
-        var matchK = !kls || String(r[1] || '').trim().toLowerCase() === kls;
-        var matchM = !fMapel || String(r[2] || '').trim().toLowerCase() === fMapel;
-        var matchQ = !q || String(r[2] || '').toLowerCase().indexOf(q) !== -1 || String(r[3] || '').toLowerCase().indexOf(q) !== -1;
+        var matchK = !kls || String(r[col.kelas] || '').trim().toLowerCase() === kls;
+        var matchM = !fMapel || String(r[col.mapel] || '').trim().toLowerCase() === fMapel;
+        var matchQ = !q
+          || String(r[col.mapel] || '').toLowerCase().indexOf(q) !== -1
+          || String(r[col.pertanyaan] || '').toLowerCase().indexOf(q) !== -1
+          || String(r[col.kisi] || '').toLowerCase().indexOf(q) !== -1;
         return matchK && matchM && matchQ;
       });
       var ordered = filtered.slice().reverse();
@@ -4976,33 +5513,36 @@
 
       document.getElementById('bank-soal-info').textContent = 'Total ' + total + ' soal (10 per halaman).';
       document.getElementById('tbody-soal').innerHTML = shown.length ? shown.map(function(r) {
-        var rawP = String(r[3] || '');
-        var preview = rawP
-          .replace(/\[BACAAN\][\s\S]*?\[\/BACAAN\]/gi, '')
-          .replace(/\[SVG\][\s\S]*?\[\/SVG\]/gi, '[Gambar SVG] ')
-          .replace(/\[\\?\/?(?:BACAAN|SVG)\]/gi, '')
-          .trim();
-        if (!preview) {
-          preview = rawP
-            .replace(/\[SVG\][\s\S]*?\[\/SVG\]/gi, '[Gambar SVG] ')
-            .replace(/\[\\?\/?(?:BACAAN|SVG)\]/gi, '')
-            .trim();
-        }
-        preview = preview.substring(0, 90);
-        var safeId = escapeHtml(String(r[0] === undefined || r[0] === null ? '' : r[0]).replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
+        var preview = cleanQuestionSnippet(r[col.pertanyaan], 90);
+        var kisi = parseKisiInfo(r[col.kisi]);
+        var kisiTag = kisi.level
+          ? '<div class="mt-1"><span class="inline-block px-1.5 py-0.5 rounded bg-indigo-50 border border-indigo-200 text-indigo-800 text-[10px] font-bold">' + escapeHtml(kisi.level) + '</span>' +
+            (kisi.materi ? ' <span class="text-[10px] text-slate-500">• ' + escapeHtml(kisi.materi.substring(0, 42)) + (kisi.materi.length > 42 ? '...' : '') + '</span>' : '') + '</div>'
+          : (kisi.materi ? '<div class="mt-1 text-[10px] text-slate-500">Materi: ' + escapeHtml(kisi.materi.substring(0, 50)) + '</div>' : '');
+        var safeId = escapeHtml(String(r[col.id] === undefined || r[col.id] === null ? '' : r[col.id]).replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
         return '<tr class="hover:bg-slate-50/70 transition">' +
-          '<td class="px-4 py-3 font-bold">' + escapeHtml(r[0]) + '</td>' +
-          '<td class="px-4 py-3">' + escapeHtml(r[1]) + '</td>' +
-          '<td class="px-4 py-3">' + escapeHtml(r[2]) + '</td>' +
-          '<td class="px-4 py-3 text-xs">' + escapeHtml(preview) + '</td>' +
-          '<td class="px-4 py-3 font-bold text-blue-700">' + escapeHtml(r[9]) + '</td>' +
+          '<td class="px-4 py-3 font-bold">' + escapeHtml(r[col.id]) + '</td>' +
+          '<td class="px-4 py-3">' + escapeHtml(r[col.kelas]) + '</td>' +
+          '<td class="px-4 py-3">' + escapeHtml(r[col.mapel]) + '</td>' +
+          '<td class="px-4 py-3 text-xs"><div>' + escapeHtml(preview) + '</div>' + kisiTag + '</td>' +
+          '<td class="px-4 py-3 font-bold text-blue-700">' + escapeHtml(r[col.kunci]) + '</td>' +
           '<td class="px-4 py-3 whitespace-nowrap flex gap-1">' +
+            '<button type="button" onclick="openKisiModalById(\'' + safeId + '\')" title="Lihat Materi, Kompetensi, Indikator & Level Kognitif (Khusus Guru)" class="bg-indigo-700 hover:bg-indigo-800 text-white px-2.5 py-1 rounded text-xs font-bold cursor-pointer">Info</button>' +
             '<button type="button" onclick="previewFromBank(\'' + safeId + '\')" class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded text-xs font-bold cursor-pointer">Preview</button>' +
             '<button type="button" onclick="mulaiEditSoal(\'' + safeId + '\')" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded text-xs font-bold cursor-pointer">Edit</button>' +
             '<button type="button" onclick="hapusSoal(\'' + safeId + '\')" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded text-xs font-bold cursor-pointer">Hapus</button>' +
           '</td></tr>';
       }).join('') : '<tr><td colspan="6" class="p-6 text-center text-slate-500">Belum ada soal.</td></tr>';
       renderPager('pager-soal', soalPage, total, 'changeSoalPage');
+    }
+
+    function getManualKisiObj() {
+      var materi = document.getElementById('in-kisi-materi') ? document.getElementById('in-kisi-materi').value.trim() : '';
+      var kompetensi = document.getElementById('in-kisi-kompetensi') ? document.getElementById('in-kisi-kompetensi').value.trim() : '';
+      var indikator = document.getElementById('in-kisi-indikator') ? document.getElementById('in-kisi-indikator').value.trim() : '';
+      var level = document.getElementById('in-kisi-level') ? document.getElementById('in-kisi-level').value.trim() : '';
+      if (!materi && !kompetensi && !indikator && !level) return '';
+      return { kompetensi: kompetensi, materi: materi, indikator: indikator, level: level };
     }
 
     function handleAddSoal(e) {
@@ -5025,7 +5565,8 @@
         opsiB: document.getElementById('in-opsiB').value.trim(),
         opsiC: document.getElementById('in-opsiC').value.trim(),
         opsiD: document.getElementById('in-opsiD').value.trim(),
-        kunci: document.getElementById('in-kunci').value.trim()
+        kunci: document.getElementById('in-kunci').value.trim(),
+        kisi: getManualKisiObj()
       };
       var msg = document.getElementById('soal-msg');
       msg.classList.add('hidden');
@@ -5037,16 +5578,17 @@
     }
 
     function mulaiEditSoal(id) {
-      var r = bankSoalCache.find(function(x) { return String(x[0]).trim() === String(id).trim(); });
+      var col = getBankSoalColMap();
+      var r = bankSoalCache.find(function(x) { return String(x[col.id]).trim() === String(id).trim(); });
       if (!r) return;
 
       switchSoalSubTab('manual');
 
-      document.getElementById('edit-id-soal').value = r[0];
-      document.getElementById('in-kelas').value = r[1] || '';
-      document.getElementById('in-mapel').value = r[2] || '';
+      document.getElementById('edit-id-soal').value = r[col.id];
+      document.getElementById('in-kelas').value = r[col.kelas] || '';
+      document.getElementById('in-mapel').value = r[col.mapel] || '';
 
-      var raw = String(r[3] || '');
+      var raw = String(r[col.pertanyaan] || '');
       var match = raw.match(/\[BACAAN\]([\s\S]*?)\[\/BACAAN\]/i);
       if (match) {
         document.getElementById('in-bacaan').value = match[1].trim();
@@ -5056,15 +5598,21 @@
         document.getElementById('in-pertanyaan').value = raw.trim();
       }
 
-      document.getElementById('in-gambar').value = r[4] || '';
-      updateManualImagePreview(r[4] || '');
-      document.getElementById('in-opsiA').value = r[5] || '';
-      document.getElementById('in-opsiB').value = r[6] || '';
-      document.getElementById('in-opsiC').value = r[7] || '';
-      document.getElementById('in-opsiD').value = r[8] || '';
-      document.getElementById('in-kunci').value = r[9] || '';
+      document.getElementById('in-gambar').value = r[col.gambar] || '';
+      updateManualImagePreview(r[col.gambar] || '');
+      document.getElementById('in-opsiA').value = r[col.opsiA] || '';
+      document.getElementById('in-opsiB').value = r[col.opsiB] || '';
+      document.getElementById('in-opsiC').value = r[col.opsiC] || '';
+      document.getElementById('in-opsiD').value = r[col.opsiD] || '';
+      document.getElementById('in-kunci').value = r[col.kunci] || '';
 
-      document.getElementById('form-soal-title').textContent = 'Edit Soal #' + r[0];
+      var kisi = parseKisiInfo(r[col.kisi]);
+      document.getElementById('in-kisi-materi').value = kisi.materi || '';
+      document.getElementById('in-kisi-kompetensi').value = kisi.kompetensi || '';
+      document.getElementById('in-kisi-indikator').value = kisi.indikator || '';
+      document.getElementById('in-kisi-level').value = kisi.level || '';
+
+      document.getElementById('form-soal-title').textContent = 'Edit Soal #' + r[col.id];
       document.getElementById('btn-save-soal').textContent = 'Update Soal ke Database';
       document.getElementById('btn-cancel-edit').classList.remove('hidden');
       document.getElementById('soal-subpanel-manual').scrollIntoView({ behavior: 'smooth' });
@@ -5159,12 +5707,12 @@
     function setQuickAiJumlah(total) {
       var input = document.getElementById('ai-jumlah');
       if (input) input.value = total;
-      if (document.getElementById('ai-tipe').value === 'CAMPURAN') syncBreakdownFromTotal();
+      if (document.getElementById('ai-tipe').value === 'CAMPURAN') {
+        syncBreakdownFromTotal();
+      }
     }
 
-    onAiTipeChange();
-
-    // ==================== TAKSONOMI BLOOM & SOLO (OPSIONAL — MODE BUAT SOAL AI) ====================
+    // ==================== TAKSONOMI BLOOM & SOLO (TAB — MODE BUAT SOAL AI) ====================
     var AI_TAXONOMY_DATA = {
       BLOOM: {
         label: 'Taksonomi Bloom',
@@ -5189,17 +5737,9 @@
       }
     };
 
-    var aiTaxonomyEnabled = false;
     var aiTaxonomyMode = 'BLOOM';
     var aiSelectedBloom = { C1: false, C2: false, C3: true, C4: true, C5: false, C6: false };
     var aiSelectedSolo = { PRA: false, UNI: false, MULTI: true, REL: true, EXT: false };
-
-    function toggleAiTaxonomyEnabled(checked) {
-      aiTaxonomyEnabled = !!checked;
-      var body = document.getElementById('ai-tax-body');
-      if (body) body.classList.toggle('hidden', !aiTaxonomyEnabled);
-      updateAiTaxonomySummary();
-    }
 
     function toggleAiTaxonomyInfo() {
       var panel = document.getElementById('ai-tax-info-panel');
@@ -5239,26 +5779,31 @@
     function updateAiTaxonomySummary() {
       var statusBadge = document.getElementById('ai-tax-status-badge');
       var badge = document.getElementById('ai-tax-summary');
-      var def = AI_TAXONOMY_DATA[aiTaxonomyMode === 'SOLO' ? 'SOLO' : 'BLOOM'];
-      var selectedMap = aiTaxonomyMode === 'SOLO' ? aiSelectedSolo : aiSelectedBloom;
-      var activeLevels = def.levels.filter(function(lv) { return !!selectedMap[lv.code]; });
 
-      if (!aiTaxonomyEnabled) {
+      if (aiTaxonomyMode === 'AUTO') {
         if (statusBadge) {
-          statusBadge.textContent = 'Opsional • Nonaktif';
-          statusBadge.className = 'px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-[10px] font-bold';
+          statusBadge.textContent = 'Otomatis • Sesuai Kesulitan';
+          statusBadge.className = 'px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-[10px] font-bold';
+        }
+        if (badge) {
+          badge.innerHTML = 'Mode Aktif: <b>Otomatis</b> — Level kognitif ditentukan AI sesuai tingkat Kesulitan yang dipilih.';
+          badge.className = 'text-[11px] px-2.5 py-1.5 rounded-md bg-slate-100 border border-slate-200 text-slate-700 font-bold';
         }
         return;
       }
 
+      var def = AI_TAXONOMY_DATA[aiTaxonomyMode === 'SOLO' ? 'SOLO' : 'BLOOM'];
+      var selectedMap = aiTaxonomyMode === 'SOLO' ? aiSelectedSolo : aiSelectedBloom;
+      var activeLevels = def.levels.filter(function(lv) { return !!selectedMap[lv.code]; });
+
       if (!activeLevels.length) {
         if (statusBadge) {
-          statusBadge.textContent = 'Aktif • Pilih min. 1';
+          statusBadge.textContent = def.label + ' • Pilih min. 1';
           statusBadge.className = 'px-2 py-0.5 rounded-full bg-red-50 border border-red-200 text-red-700 text-[10px] font-bold';
         }
         if (badge) {
-          badge.innerHTML = 'Aktif: <b>' + escapeHtml(def.label) + '</b> — Pilih minimal 1 level atau matikan centang di atas.';
-          badge.className = 'text-[11px] px-2.5 py-1 rounded-md bg-red-50 border border-red-200 text-red-700 font-bold';
+          badge.innerHTML = 'Tab Aktif: <b>' + escapeHtml(def.label) + '</b> — Pilih minimal 1 level atau beralih ke tab <b>Otomatis</b>.';
+          badge.className = 'text-[11px] px-2.5 py-1.5 rounded-md bg-red-50 border border-red-200 text-red-700 font-bold';
         }
         return;
       }
@@ -5266,36 +5811,38 @@
       var shortCodes = activeLevels.map(function(lv) { return lv.code; }).join(', ');
       var listStr = activeLevels.map(function(lv) { return lv.code + ' (' + lv.name + ')'; }).join(', ');
       if (statusBadge) {
-        statusBadge.textContent = 'Aktif: ' + (aiTaxonomyMode === 'SOLO' ? 'SOLO' : 'Bloom') + ' (' + shortCodes + ')';
+        statusBadge.textContent = (aiTaxonomyMode === 'SOLO' ? 'SOLO' : 'Bloom') + ' (' + shortCodes + ')';
         statusBadge.className = 'px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 text-[10px] font-bold';
       }
       if (badge) {
-        badge.innerHTML = 'Dipilih: <b>' + escapeHtml(def.label) + '</b> — ' + escapeHtml(listStr);
-        badge.className = 'text-[11px] px-2.5 py-1 rounded-md bg-indigo-50 border border-indigo-200 text-indigo-800 font-bold';
+        badge.innerHTML = 'Kerangka Aktif: <b>' + escapeHtml(def.label) + '</b> — ' + escapeHtml(listStr);
+        badge.className = 'text-[11px] px-2.5 py-1.5 rounded-md bg-indigo-50 border border-indigo-200 text-indigo-800 font-bold';
       }
     }
 
     function switchAiTaxonomyTab(mode) {
-      aiTaxonomyMode = mode === 'SOLO' ? 'SOLO' : 'BLOOM';
-      var isBloom = aiTaxonomyMode === 'BLOOM';
+      aiTaxonomyMode = (mode === 'SOLO' || mode === 'AUTO') ? mode : 'BLOOM';
+      var mapTabs = [
+        ['BLOOM', 'ai-tax-tab-bloom', 'ai-tax-panel-bloom'],
+        ['SOLO', 'ai-tax-tab-solo', 'ai-tax-panel-solo'],
+        ['AUTO', 'ai-tax-tab-auto', 'ai-tax-panel-auto']
+      ];
 
-      var tabBloom = document.getElementById('ai-tax-tab-bloom');
-      var tabSolo = document.getElementById('ai-tax-tab-solo');
-      var panelBloom = document.getElementById('ai-tax-panel-bloom');
-      var panelSolo = document.getElementById('ai-tax-panel-solo');
+      mapTabs.forEach(function(item) {
+        var active = (aiTaxonomyMode === item[0]);
+        var tabEl = document.getElementById(item[1]);
+        var panelEl = document.getElementById(item[2]);
+        if (tabEl) {
+          tabEl.className = (active ? 'ai-tax-tab-active' : 'ai-tax-tab-inactive') +
+            ' px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition cursor-pointer';
+          tabEl.setAttribute('aria-selected', active ? 'true' : 'false');
+        }
+        if (panelEl) panelEl.classList.toggle('hidden', !active);
+      });
 
-      if (tabBloom) {
-        tabBloom.className = (isBloom ? 'ai-tax-tab-active' : 'ai-tax-tab-inactive') +
-          ' px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition cursor-pointer';
-        tabBloom.setAttribute('aria-selected', isBloom ? 'true' : 'false');
-      }
-      if (tabSolo) {
-        tabSolo.className = (!isBloom ? 'ai-tax-tab-active' : 'ai-tax-tab-inactive') +
-          ' px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition cursor-pointer';
-        tabSolo.setAttribute('aria-selected', !isBloom ? 'true' : 'false');
-      }
-      if (panelBloom) panelBloom.classList.toggle('hidden', !isBloom);
-      if (panelSolo) panelSolo.classList.toggle('hidden', isBloom);
+      var distWrap = document.getElementById('ai-tax-distribusi-wrap');
+      if (distWrap) distWrap.classList.toggle('hidden', aiTaxonomyMode === 'AUTO');
+
       updateAiTaxonomySummary();
     }
 
@@ -5327,7 +5874,8 @@
         var sPresets = {
           permukaan: ['UNI', 'MULTI'],
           mendalam: ['REL', 'EXT'],
-          seimbang: ['UNI', 'MULTI', 'REL', 'EXT']
+          seimbang: ['UNI', 'MULTI', 'REL', 'EXT'],
+          semua: ['PRA', 'UNI', 'MULTI', 'REL', 'EXT']
         };
         var sList = sPresets[preset] || [];
         Object.keys(aiSelectedSolo).forEach(function(k) { aiSelectedSolo[k] = sList.indexOf(k) !== -1; });
@@ -5337,7 +5885,7 @@
     }
 
     function getSelectedTaxonomyPayload() {
-      if (!aiTaxonomyEnabled) return null;
+      if (aiTaxonomyMode === 'AUTO') return null;
       var mode = aiTaxonomyMode === 'SOLO' ? 'SOLO' : 'BLOOM';
       var def = AI_TAXONOMY_DATA[mode];
       var selectedMap = mode === 'SOLO' ? aiSelectedSolo : aiSelectedBloom;
@@ -5364,29 +5912,33 @@
       return '[Kerangka Taksonomi: ' + tax.label + ']\n' +
         'Buat soal yang secara ketat mengukur level berikut:\n' + lines + '\n' +
         distNote + '\n' +
+        'Isi field "kisi.level" secara akurat sesuai kode & nama level taksonomi (' + tax.label + ').\n' +
         'Jangan menuliskan kode/label taksonomi seperti [C4] atau [Relasional] di dalam teks pertanyaan siswa.';
     }
 
     renderAiTaxonomyCards('BLOOM');
     renderAiTaxonomyCards('SOLO');
     switchAiTaxonomyTab('BLOOM');
-    toggleAiTaxonomyEnabled(false);
 
     function normalizeAiPreviewItems(list) {
+      var col = getBankSoalColMap();
       return (list || []).map(function(item) {
         if (Array.isArray(item)) {
           return {
-            mapel: item[2] || 'Umum',
-            pertanyaan: item[3] || '',
-            gambar: item[4] || '',
-            opsiA: item[5] || '',
-            opsiB: item[6] || '',
-            opsiC: item[7] || '',
-            opsiD: item[8] || '',
-            kunci: String(item[9] || '').trim().toUpperCase().replace(/\s+/g, '')
+            id: item[col.id] || '',
+            mapel: item[col.mapel] || 'Umum',
+            pertanyaan: item[col.pertanyaan] || '',
+            gambar: item[col.gambar] || '',
+            opsiA: item[col.opsiA] || '',
+            opsiB: item[col.opsiB] || '',
+            opsiC: item[col.opsiC] || '',
+            opsiD: item[col.opsiD] || '',
+            kunci: String(item[col.kunci] || '').trim().toUpperCase().replace(/\s+/g, ''),
+            kisi: parseKisiInfo(item[col.kisi])
           };
         }
         return {
+          id: item.id || '',
           mapel: item.mapel || 'Umum',
           pertanyaan: item.pertanyaan || '',
           gambar: item.gambar || '',
@@ -5394,7 +5946,8 @@
           opsiB: item.opsiB || '',
           opsiC: item.opsiC || '',
           opsiD: item.opsiD || '',
-          kunci: String(item.kunci || '').trim().toUpperCase().replace(/\s+/g, '')
+          kunci: String(item.kunci || '').trim().toUpperCase().replace(/\s+/g, ''),
+          kisi: parseKisiInfo(item.kisi || item.kisiKisi || item['kisi-kisi'] || '')
         };
       });
     }
@@ -5419,7 +5972,7 @@
       var taxPayload = getSelectedTaxonomyPayload();
       if (taxPayload && !taxPayload.levels.length) {
         var errTax = document.getElementById('ai-msg');
-        errTax.textContent = 'Pilih minimal 1 level pada ' + taxPayload.label + ' atau hilangkan centang Kerangka Taksonomi.';
+        errTax.textContent = 'Pilih minimal 1 level pada tab ' + taxPayload.label + ' atau pindah ke tab Otomatis.';
         errTax.className = 'text-xs font-bold p-3 rounded-lg bg-red-50 text-red-700 border border-red-200';
         return;
       }
@@ -5442,23 +5995,24 @@
         topik: document.getElementById('ai-topik').value.trim(),
         deskripsi: combinedDeskripsi
       };
-      var includeSvg = document.getElementById('ai-gambar').checked;
-      var rincian = {
-        pg: tipe === 'CAMPURAN' ? jmlPg : (tipe === 'PG' ? jumlah : 0),
-        pgk: tipe === 'CAMPURAN' ? jmlPgk : (tipe === 'PGK' ? jumlah : 0),
-        bs: tipe === 'CAMPURAN' ? jmlBs : (tipe === 'BS' ? jumlah : 0),
-        mjd: tipe === 'CAMPURAN' ? jmlMjd : (tipe === 'MJD' ? jumlah : 0)
-      };
+
+      var rincian = tipe === 'CAMPURAN'
+        ? { pg: jmlPg, pgk: jmlPgk, bs: jmlBs, mjd: jmlMjd }
+        : {
+            pg: tipe === 'PG' ? jumlah : 0,
+            pgk: tipe === 'PGK' ? jumlah : 0,
+            bs: tipe === 'BS' ? jumlah : 0,
+            mjd: tipe === 'MJD' ? jumlah : 0
+          };
+      var includeSvg = !!(document.getElementById('ai-gambar') && document.getElementById('ai-gambar').checked);
 
       var primaryPayload = Object.assign({
         action: 'generateAI',
         tipe: tipe,
+        rincian: rincian,
         includeSvg: includeSvg,
-        rincian: rincian
+        taksonomi: taxPayload
       }, common);
-      if (taxPayload) {
-        primaryPayload.taksonomi = taxPayload;
-      }
 
       var legacyPayload = Object.assign({
         action: 'generateSoalAI',
@@ -5467,7 +6021,8 @@
         jumlahBS: rincian.bs,
         jumlahMJD: rincian.mjd,
         tipeSoal: tipe,
-        sertakanGambar: includeSvg
+        sertakanGambar: includeSvg,
+        taksonomi: taxPayload
       }, common);
 
       runPostWithFallback(primaryPayload, legacyPayload, function(res) {
@@ -5552,19 +6107,44 @@
               msg.className = 'text-xs font-bold p-3 rounded-lg bg-red-50 text-red-700 border border-red-200';
             });
         };
+        reader.onerror = function() {
+          btn.disabled = false; btn.textContent = 'Proses & Import Soal';
+          msg.textContent = 'Gagal membuka file DOCX.';
+          msg.className = 'text-xs font-bold p-3 rounded-lg bg-red-50 text-red-700 border border-red-200';
+        };
         reader.readAsArrayBuffer(file);
       } else {
         reader.onload = function(ev) {
-          send('', String(ev.target.result || '').split(',')[1] || '');
+          var dataUrl = String(ev.target.result || '');
+          var base64Data = dataUrl.indexOf(',') !== -1 ? dataUrl.split(',')[1] : dataUrl;
+          send('', base64Data);
+        };
+        reader.onerror = function() {
+          btn.disabled = false; btn.textContent = 'Proses & Import Soal';
+          msg.textContent = 'Gagal membuka file PDF.';
+          msg.className = 'text-xs font-bold p-3 rounded-lg bg-red-50 text-red-700 border border-red-200';
         };
         reader.readAsDataURL(file);
       }
     }
 
-    // ==================== PREVIEW SOAL (TAMPILAN SISWA) ====================
+    // ==================== PREVIEW SOAL (TAMPILAN SISWA + INFO KISI KHUSUS GURU) ====================
     function openPreviewModal(q) {
       document.getElementById('pv-mapel').textContent = q.mapel || 'Umum';
       document.getElementById('pv-kunci').textContent = q.kunci || '-';
+
+      var kisi = parseKisiInfo(q.kisi);
+      var pvKisiBox = document.getElementById('pv-kisi-box');
+      if (pvKisiBox) {
+        var isGuru = !!(currentUser && currentUser.role === 'guru');
+        pvKisiBox.classList.toggle('hidden', !isGuru);
+        if (isGuru) {
+          document.getElementById('pv-kisi-materi').textContent = kisi.materi || 'Belum diisi';
+          document.getElementById('pv-kisi-kompetensi').textContent = kisi.kompetensi || 'Belum diisi';
+          document.getElementById('pv-kisi-indikator').textContent = kisi.indikator || 'Belum diisi';
+          document.getElementById('pv-kisi-level').textContent = kisi.level || 'Belum diisi';
+        }
+      }
 
       var imgEl = document.getElementById('pv-image');
       if (q.gambar) {
@@ -5701,12 +6281,13 @@
     }
 
     function openPreviewMapel() {
+      var col = getBankSoalColMap();
       var kls = document.getElementById('filter-soal-kelas').value.trim().toLowerCase();
       var mapelSel = document.getElementById('filter-soal-mapel');
       var fMapel = mapelSel ? mapelSel.value.trim().toLowerCase() : '';
       var filtered = bankSoalCache.filter(function(r) {
-        var matchK = !kls || String(r[1] || '').trim().toLowerCase() === kls;
-        var matchM = !fMapel || String(r[2] || '').trim().toLowerCase() === fMapel;
+        var matchK = !kls || String(r[col.kelas] || '').trim().toLowerCase() === kls;
+        var matchM = !fMapel || String(r[col.mapel] || '').trim().toLowerCase() === fMapel;
         return matchK && matchM;
       });
       if (filtered.length === 0) {
@@ -5762,7 +6343,8 @@
         opsiB: document.getElementById('in-opsiB').value.trim(),
         opsiC: document.getElementById('in-opsiC').value.trim(),
         opsiD: document.getElementById('in-opsiD').value.trim(),
-        kunci: document.getElementById('in-kunci').value.trim().toUpperCase().replace(/\s+/g, '')
+        kunci: document.getElementById('in-kunci').value.trim().toUpperCase().replace(/\s+/g, ''),
+        kisi: getManualKisiObj()
       });
     }
 
@@ -5771,18 +6353,9 @@
       previewIdx = 0;
       var navBar = document.getElementById('pv-nav-bar');
       if (navBar) navBar.classList.add('hidden');
-      var r = bankSoalCache.find(function(x) { return String(x[0]).trim() === String(id).trim(); });
-      if (!r) return;
-      openPreviewModal({
-        mapel: r[2] || 'Umum',
-        pertanyaan: r[3] || '',
-        gambar: r[4] || '',
-        opsiA: r[5] || '',
-        opsiB: r[6] || '',
-        opsiC: r[7] || '',
-        opsiD: r[8] || '',
-        kunci: String(r[9] || '').trim().toUpperCase().replace(/\s+/g, '')
-      });
+      var soal = getSoalMetaById(id);
+      if (!soal) return;
+      openPreviewModal(soal);
     }
 
     // ==================== EXPLORE GAMBAR (POP-UP) & PREVIEW LINK GAMBAR ====================
@@ -6028,4 +6601,4 @@
     }
   </script>
 </body>
-</html
+</html>
